@@ -1,0 +1,37 @@
+% !TEX program = lualatex
+% outlined-bars: grouped bars of an ablation on two model sizes, in the classic style with the `jost` option
+% (Jost Medium for text and digits, LuaLaTeX). Bars outlined in black (edgecolor="black"): the three partial
+% recipes in tab20's light shades, the full recipe in saturated C0, so the subject stands out by contrast. The
+% legend is one frame across the whole figure on top (fig.legend(mode="expand", ncol=2)), drawn by
+% \mplwidelegend after the axis; its handles are outlined like the bars. Values printed above every bar, a light
+% horizontal grid, no x ticks, the x label 3pt closer to its tick labels than Matplotlib's labelpad. The x
+% positions carry the offsets of the four bars (width 0.2), as the Python code would; \mplwidelegendsep spreads
+% the two columns over the frame. Numbers are illustrative, typed in as a results table would be.
+\documentclass[10pt,tikz,border=4pt]{standalone}
+\newcommand{\classicfontpath}{../../fonts/jost/}
+\usepackage[jost]{classicfig}
+\pgfplotsset{
+  variant/.style={mpl bar=0.2, mpl bar outline, nodes near coords,
+    every node near coord/.append style={font=\fontsize{8}{9}\selectfont, text=black, inner sep=1.5pt,
+      /pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=1}},
+}
+\setlength{\mplwidelegendsep}{36pt}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[classic, name=a, mpl ygrid light, mpl minor={0}{1}, height=4.2cm,
+  ylabel={Accuracy (\%)}, xlabel={Model size}, xlabel style={yshift=3pt},
+  xtick={0,1}, xticklabels={7B, 32B}, x tick style={draw=none},
+  xmin=-0.5, xmax=1.5, enlarge x limits=false,
+  ymin=0, ymax=100, enlarge y limits=false, ytick={0,20,...,100}]
+\addplot[variant, fill=C7L] coordinates {(-0.3,45.8) (0.7,58.1)};
+\addplot[variant, fill=C0L] coordinates {(-0.1,57.3) (0.9,66.0)};
+\addplot[variant, fill=C1L] coordinates {(0.1,61.2) (1.1,70.4)};
+\addplot[variant, fill=C0] coordinates {(0.3,68.7) (1.3,76.9)};
+\end{axis}
+\mplwidelegend[legend columns=2]{(a.north east)}{5pt}{%
+  \addlegendimage{fill=C7L, mpl bar, mpl bar outline} \addlegendentry{Base}
+  \addlegendimage{fill=C0L, mpl bar, mpl bar outline} \addlegendentry{+ SFT}
+  \addlegendimage{fill=C1L, mpl bar, mpl bar outline} \addlegendentry{+ RL}
+  \addlegendimage{fill=C0, mpl bar, mpl bar outline} \addlegendentry{+ SFT + RL (full)}}
+\end{tikzpicture}
+\end{document}

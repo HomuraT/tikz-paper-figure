@@ -130,6 +130,10 @@ Each of these cost at least one full rebuild cycle the first time.
 
 **Contour lines fail under pdflatex, or take minutes.** `contour lua` needs LuaLaTeX: start the file with `% !TEX program = lualatex` and `build_figure.py` switches by itself. Filled contours (`contour filled`) work in pdflatex. 81 × 73 samples build in about 45s; doubling them costs minutes, and labelled contour lines cost most.
 
+**Under `jost` the tick labels come out in Computer Modern, the text in Jost.** fontspec, unless loaded with `no-math`, resets the digits of math mode to Computer Modern at `\begin{document}`, and pgfplots prints every tick label in math mode. The `jost` option loads it with `no-math` and gives math to mathastext; a figure that loads fontspec itself must do the same. Check with `pdffonts`: no CMR in the list. The option also fails under pdflatex (it says so): start the file with `% !TEX program = lualatex`.
+
+**A legend centred over a frame sits to the left.** The entries of a pgfplots legend are about 2.4pt left of its matrix centre, whatever the font size and column sep; `\mplwidelegend` shifts them back. A frame drawn by hand around a legend needs the same shift, or the left edge measured from the y label rather than from `current bounding box`, which the legend's own padding widens (`outlined-bars.tex`).
+
 **Error-bar caps turn white.** `mpl edge` whitens every mark, caps included. Draw the error bars as one plot (`only marks` with `mark=none` and the error bar keys) and the markers as another (`kinetics.tex`).
 
 **Error bars stay at the category while the bars move sideways.** A per-plot `ybar` does not carry `bar shift` over to its error bars; write each series' offset into the x coordinates of bars and error bars alike (`bars.tex`).

@@ -7,6 +7,10 @@
 % Matplotlib. It shares no colour names with plotfig, so do not load both in one figure.
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{classicfig}[2026/09/29 v0.2.1 pgfplots styles imitating Matplotlib defaults]
+% one option, `jost`: Jost instead of DejaVu Sans for text and math (LuaLaTeX; see the end of this file)
+\newif\ifclassicfig@jost
+\DeclareOption{jost}{\classicfig@josttrue}
+\ProcessOptions\relax
 \RequirePackage[T1]{fontenc}
 \RequirePackage{DejaVuSans}
 \renewcommand{\familydefault}{\sfdefault}
@@ -212,6 +216,11 @@
   mpl step/.style={sharp plot, mark=none, line width=1.5pt, forget plot},
   % bars with a white edge (edgecolor="white", linewidth=1): neighbours part without a gap
   mpl bar edge/.style={draw=white, line width=1pt},
+  % bars outlined in black (edgecolor="black", linewidth=0.5), light fills read as patches on white; the
+  % legend handle is outlined the same way, 2em x 0.7em of the legend's font (handlelength, handleheight)
+  mpl bar outline/.style={draw=black, line width=#1,
+    /pgfplots/legend image code/.code={\filldraw[##1, sharp corners] (0em,-0.35em) rectangle (2em,0.35em);}},
+  mpl bar outline/.default=0.5pt,
   % hatch="///" in the edge colour, over the face: \addplot+[mpl bar=0.35, mpl hatch=C1]
   mpl hatch/.style={postaction={pattern={Lines[angle=45, distance=4.2pt, line width=0.7pt]}, pattern color=#1}},
   % a band for fill_between(x, lo, hi, alpha=0.2), without a legend entry of its own
@@ -247,6 +256,28 @@
   mpl figure legend/.style 2 args={classic legend, hide axis, scale only axis, width=1pt, height=1pt,
     xmin=0, xmax=1, ymin=0, ymax=1, at={#1}, anchor=center, legend style={at={(0.5,0.5)}, anchor=#2}},
 }
+% fig.legend(loc="lower left", bbox_to_anchor=(0, 1.02, 1, 0.2), mode="expand", ncol=n): one legend in one
+% frame as wide as the figure, on top of it. After the panels, \mplwidelegend[legend options]{right}{gap}
+% {entries} draws the frame from the left edge of everything drawn so far (tick and axis labels included) to
+% the x of <right>, usually the right spine, its bottom <gap> above <right>, and centres the entries in it:
+%   \mplwidelegend[legend columns=2]{(a.north east)}{5pt}{%
+%     \addlegendimage{C0L, mpl bar, mpl bar outline} \addlegendentry{A} ...}
+% The frame is mid grey (`mpl legend frame`), darker than Matplotlib's 0.8: it stands on white, not on data.
+% The entries of a pgfplots legend sit 2.4pt left of its matrix's centre (measured at 7 and 10pt, for any
+% column sep); the shift puts them in the middle of the frame.
+\newlength{\mplwidelegendsep}\setlength{\mplwidelegendsep}{8pt}   % between the entries of a row
+\tikzset{mpl legend frame/.style={draw=black!50, line width=0.6pt, rounded corners=1.5pt}}
+\newcommand{\mplwidelegend}[4][]{%
+  \path let \p1=(current bounding box.west), \p2=#2 in
+    coordinate (mplwide-l) at (\x1,\y2+#3) coordinate (mplwide-r) at (\x2,\y2+#3)
+    coordinate (mplwide-c) at ({0.5*\x1+0.5*\x2},\y2+#3+1.5pt);
+  \begin{axis}[mpl figure legend={(mplwide-c)}{south},
+    legend style={name=mplwide-leg, draw=none, fill=none, inner sep=0pt, xshift=2.4pt,
+      /tikz/every even column/.append style={column sep=\mplwidelegendsep}}, #1]
+  #4
+  \end{axis}
+  \draw[mpl legend frame] let \p1=(mplwide-l), \p2=(mplwide-r), \p3=(mplwide-leg.north) in
+    (\x1,\y1) rectangle (\x2,\y3+1.5pt);}
 \newcommand{\mpltitleright}[1]{\node[font=\fontsize{9}{11}\selectfont, text=black!60, anchor=base east, inner sep=0pt]
   at ([yshift=9pt]rel axis cs:1,1) {#1};}
 \tikzset{
@@ -342,4 +373,25 @@
 %   \graphkey{x,y}{width}{height}  frame whose top-left corner is at (x,y)
 \tikzset{graph key/.style={draw=mplframe, line width=0.8pt, rounded corners=2pt, fill=white, anchor=north west}}
 \newcommand{\graphkey}[3]{\node[graph key, minimum width=#2, minimum height=#3] at (#1) {};}
+
+% ---------------------------------------------------------------------------
+% Option `jost`: \usepackage[jost]{classicfig} sets text and math in Jost (Indestructible Type, SIL OFL 1.1),
+% a geometric sans after Futura, as a Matplotlib user would with rcParams["font.family"]: Medium for text,
+% Bold for \textbf; frame, sizes and colours stay classic. It needs LuaLaTeX (start the figure with
+% `% !TEX program = lualatex`) and the four files of assets/fonts/jost/ in fonts/ beside the figure, or where
+% \classicfontpath points (define it before \usepackage, with a trailing slash). fontspec's no-math keeps it
+% from setting the digits of math mode, every tick label among them, back in Computer Modern; mathastext
+% then takes Jost for math. Loaded last, so that fontspec comes after every font package above.
+% ---------------------------------------------------------------------------
+\ifclassicfig@jost
+  \RequirePackage{iftex}
+  \RequireLuaTeX
+  \providecommand{\classicfontpath}{fonts/}
+  \RequirePackage[no-math]{fontspec}
+  \setsansfont{Jost}[Path=\classicfontpath, Extension=.ttf, UprightFont=*-Medium, BoldFont=*-Bold,
+    ItalicFont=*-MediumItalic, BoldItalicFont=*-BoldItalic]
+  \renewcommand{\familydefault}{\sfdefault}
+  \Mathastext[jost]
+  \AtBeginDocument{\MTversion{jost}}
+\fi
 \endinput

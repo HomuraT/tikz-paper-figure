@@ -2,7 +2,7 @@
 
 ![二次元学术工作台：用 TikZ 与 pgfplots 将想法绘成论文配图，两种风格、63 个范例、可编辑 TeX](docs/images/repository-banner-v0.2.2.png)
 
-用 TikZ 和 pgfplots 绘制论文配图。从卡片示意图、实验数据图到多面板组合图，提供两种风格、63 个已编译范例，以及从数据到渲染图的 agent 工作流。
+用 TikZ 和 pgfplots 绘制论文配图。从卡片示意图、实验数据图到多面板组合图，提供两种风格、64 个已编译范例，以及从数据到渲染图的 agent 工作流。
 
 [版本 0.2.2 · 2026-09-30](CHANGELOG.md#022-2026-09-30)
 
@@ -12,7 +12,7 @@
 
 - 样式包。`cardfig.sty` 提供带深色标题栏、标签条、脚注带和阴影的卡片，以及基准条形面板；`plotfig.sty` 给 pgfplots 一个 `paper` 坐标轴样式，同一套字体与配色，系列名直接标在图上，柱从零起，灰色刻度，数字用正文字体。
 - 经典风格 `classicfig.sty`：把 Matplotlib 的默认参数（rcParams）搬进 pgfplots（DejaVu Sans、四边框、tab10 配色、圆角图例框），并为认真的 Matplotlib 用户常加的每一处打磨配一个键或宏：浅色网格、白边标记点、文字白色描边、区间色带、文本框、显著性括号、断轴、整张组合图共用的图例。
-- 三个模板（`template.tex`、`template-bars.tex`、`template-plot.tex`）和 63 个带渲染图的范例：统一风格（卡片与数据图共用字体配色的那一套）3 张卡片图、1 张条形面板、28 张数据图、4 张组合图；经典风格 13 张单图和 5 张组合图（拟合加残差、散点加边际分布、局部放大插图、断轴、拼图），附生成数据的 numpy 脚本；另有 9 张本体与 RDF 图：3 张记法示例（W3C RDF、VOWL、TBox/ABox）和 6 张柔和配色关系图，含 26–28 个节点的密集示例；`softontology.sty` 统一节点、白底属性值、连线和分区样式。
+- 三个模板（`template.tex`、`template-bars.tex`、`template-plot.tex`）和 64 个带渲染图的范例：统一风格（卡片与数据图共用字体配色的那一套）3 张卡片图、1 张条形面板、28 张数据图、4 张组合图；经典风格 14 张单图和 5 张组合图（拟合加残差、散点加边际分布、局部放大插图、断轴、拼图），其中一张用样式包的 `jost` 选项换成 Jost 字体，附生成数据的 numpy 脚本；另有 9 张本体与 RDF 图：3 张记法示例（W3C RDF、VOWL、TBox/ABox）和 6 张柔和配色关系图，含 26–28 个节点的密集示例；`softontology.sty` 统一节点、白底属性值、连线和分区样式。
 - 脚本。`build_figure.py` 编译（默认 pdflatex，文件要求时用 LuaLaTeX）、清理、对照正文宽度检查尺寸并输出 PNG；`bars_from_csv.py`、`flows_from_csv.py`、`treemap_from_csv.py` 从数据生成图；`palette_check.py` 在模拟色觉缺陷下测量配色距离；`compare_sheet.py` 把两版图叠成一张对照；`gallery_sheet.py` 拼出范例总览；`check_env.py` 列出本机装了什么。
 - 参考文档。Wilke《Fundamentals of Data Visualization》的要点笔记与选图决策表、卡片元素目录、每种图一份配方、经典风格的工作流与画图技巧（整理自 Rougier《Scientific Visualization: Python + Matplotlib》和 Matplotlib 官方图库）、本体图的记法与布局规则、常见问题与修法。
 - `SKILL.md`：agent 从选风格、确定内容到交付渲染图的工作流。
@@ -68,7 +68,7 @@ skill 按论文定风格，按段落要回答的问题选图，复制最近的�
 
 | | |
 |---|---|
-| TeX | TeX Live 2023 或更新（或 MiKTeX），含 `standalone`、`pgfplots` 1.18+、`tikzmark`、`fontawesome5`、`sourcesanspro`、`inconsolata`；经典风格另需 `dejavu`、`mathastext`、`contour`；柔和配色本体范例使用 `dejavu`；`lualatex` 只有等高线图用到 |
+| TeX | TeX Live 2023 或更新（或 MiKTeX），含 `standalone`、`pgfplots` 1.18+、`tikzmark`、`fontawesome5`、`sourcesanspro`、`inconsolata`；经典风格另需 `dejavu`、`mathastext`、`contour`；柔和配色本体范例使用 `dejavu`；`lualatex` 只有等高线图和经典风格的 `jost` 选项（另需 `fontspec`）用到 |
 | PDF 工具 | poppler 的 `pdfinfo` 与 `pdftoppm`（Windows 版 TeX Live 自带） |
 | Python | 3.9 或更新；Pillow 只有 `gallery_sheet.py` 用到，numpy 只有经典风格范例的数据脚本用到 |
 
@@ -83,21 +83,21 @@ skill 按论文定风格，按段落要回答的问题选图，复制最近的�
 
 点击预览查看原图。
 
-[浏览全部 63 个范例与源码 →](skills/tikz-paper-figure/references/gallery.md) 每张图都附有适用问题、源码路径和对应配方。
+[浏览全部 64 个范例与源码 →](skills/tikz-paper-figure/references/gallery.md) 每张图都附有适用问题、源码路径和对应配方。
 
 | 风格 | 范例 | 说明 |
 | --- | --- | --- |
 | 统一风格 | 36 张：卡片、条形面板、数据图与组合图 | [选图与配方](skills/tikz-paper-figure/references/gallery.md) |
-| Classic 风格 | 18 张：线与点、分布、类别与场、组合图 | [经典风格指南](skills/tikz-paper-figure/references/classic.md) |
+| Classic 风格 | 19 张：线与点、分布、类别与场、组合图 | [经典风格指南](skills/tikz-paper-figure/references/classic.md) |
 | 本体图 | 9 张：3 张记法示例、6 张柔和配色关系图（含密集版） | [本体图指南](skills/tikz-paper-figure/references/ontology.md) |
 
 **统一风格总览 · 36 张图**
 
 ![36 个统一风格范例，按模板分组](skills/tikz-paper-figure/assets/examples/gallery.png)
 
-**Classic 风格总览 · 18 张图**
+**Classic 风格总览 · 19 张图**
 
-![18 个经典风格范例，按图型分组](skills/tikz-paper-figure/assets/examples/classic/gallery.png)
+![19 个经典风格范例，按图型分组](skills/tikz-paper-figure/assets/examples/classic/gallery.png)
 
 **本体与 RDF 图总览 · 9 张图**
 
@@ -131,6 +131,6 @@ skill 按论文定风格，按段落要回答的问题选图，复制最近的�
 
 ## 许可证
 
-脚本、`SKILL.md` 和参考文档采用 [MIT 许可证](LICENSE)。`docs/sponsor/` 下的赞赏码不在两份许可证的范围内。`skills/tikz-paper-figure/assets/` 下的全部内容（三个样式包、模板、范例源码、数据及其渲染图）以 [CC0 1.0](LICENSE-ASSETS) 放入公有领域，论文仓库复制它们不必附带任何声明。
+脚本、`SKILL.md` 和参考文档采用 [MIT 许可证](LICENSE)。`docs/sponsor/` 下的赞赏码不在两份许可证的范围内。`skills/tikz-paper-figure/assets/` 下的全部内容（三个样式包、模板、范例源码、数据及其渲染图）以 [CC0 1.0](LICENSE-ASSETS) 放入公有领域，论文仓库复制它们不必附带任何声明。唯一的例外是 `assets/fonts/jost/`：为经典风格的 `jost` 选项随附的 Jost 字体（Indestructible Type），采用 SIL Open Font License 1.1，许可证全文 `OFL.txt` 与字体文件放在一起。
 
 未打包进仓库的部分：字体（Source Sans Pro、Inconsolata、DejaVu Sans）和 Font Awesome 图标来自 TeX Live 宏包，各有自己的许可证。Wilke 的书是 CC BY-NC-ND 4.0，本仓库只转述其规则并链接到章节，不复制其文字或图片。Rougier 的书与代码（BSD）以及 Matplotlib 官方图库同样只转述并附链接，不复制其文字、代码或图片。

@@ -2,7 +2,7 @@
 
 `assets/classicfig.sty` makes pgfplots look like Matplotlib's default output (version 2 and later) and adds the
 touches a careful Matplotlib user puts on top: a light grid, markers with a white edge, direct labels, text
-boxes, annotated key numbers, composite layouts. The eighteen examples in `assets/examples/classic/` are the
+boxes, annotated key numbers, composite layouts. The nineteen examples in `assets/examples/classic/` are the
 target; `references/gallery.md` shows them all, and `assets/examples/classic/gallery.png` tiles them on one sheet.
 This file says when to use the style, how to turn new data into a figure, what each example teaches, which key
 does what, and the craft collected while building the examples, each rule with its source.
@@ -30,6 +30,13 @@ Sans 10pt with math in the same font (`mathastext`, true minus signs), title 12p
 four sides, ticks outside on the bottom and left only (3.5pt, minor 2pt), lines 1.5pt, the tab10 cycle, 5 %
 margins around the data, and the legend in a rounded light grey frame on 80 % white. Polish goes on top of
 these; it never replaces them. A classic figure with the top and right spines removed is no longer classic.
+
+One option changes the font and nothing else: `\usepackage[jost]{classicfig}` sets text and math in Jost
+Medium (Bold for `\textbf`), the geometric sans after Futura that Matplotlib figures in ML papers often set
+through `rcParams["font.family"]`. It reads rounder and lighter than DejaVu at the same size. It needs LuaLaTeX
+(`% !TEX program = lualatex` as the first line) and the four files of `assets/fonts/jost/` in `fonts/` beside
+the figure, or `\newcommand{\classicfontpath}{<dir>/}` before `\usepackage` (`outlined-bars`). The rule of
+one font per paper holds: switch every classic figure of the paper, not one.
 
 ## Workflow for new data
 
@@ -75,6 +82,7 @@ Sources are `assets/examples/classic/<name>.tex`, renders beside them; data in `
 | Replicates per group, with a test | `boxplot` | light boxes over jittered points, medians redrawn on top, white diamond means, a target line, significance brackets with the test named in a note |
 | Distributions whose shape matters | `raincloud` | half-violin KDE, slim box and raw points per group, a curved arrow to the bimodality the box hides |
 | A few groups on a few conditions | `bars` | white bar edges, a hatched control, values inside tall bars and above short ones, fold-change bridges, one-row legend |
+| An ablation, a few variants on a few settings | `outlined-bars` | the `jost` option, bars and legend handles outlined in black (`mpl bar outline`), light shades for the partial variants and C0 for the full one, one legend frame across the whole figure (`\mplwidelegend`), a value above every bar, the x label closer to its tick labels |
 | A value on a grid of two factors | `heatmap` | annotated cells with the text colour chosen per value, a white cell grid, the best cell outlined, no spines |
 | Several profiles over several criteria | `radar` | polar axis as a radar chart, the reference in grey and dashed drawn first, `reverse legend`, radial labels with halos |
 | A scalar field in two dimensions | `contour` | filled contours plus contour lines (LuaLaTeX), a path cased white over dark, minima and saddles marked and labelled |
@@ -86,6 +94,8 @@ Sources are `assets/examples/classic/<name>.tex`, renders beside them; data in `
 | Several views of one study | `subplots` | a mosaic (one tall panel, two short), one figure legend, panel letters on the title baseline, a semilog panel, a regeneration event |
 
 ## The keys of classicfig.sty
+
+Package option: `jost` (Jost for text and math, LuaLaTeX, fonts from `\classicfontpath`, default `fonts/`).
 
 Axis styles (in the axis options):
 
@@ -110,19 +120,23 @@ Axis styles (in the axis options):
 
 Plot styles (in `\addplot` options): `mpl dashed`, `mpl dotted` (Matplotlib's dash patterns at 1.5pt);
 `mpl scatter` (plt.scatter, s = 20, alpha 0.8); markers `mpl o`, `mpl s`, `mpl D`, `mpl ^` and `mpl edge` (white
-marker edge, 0.8pt default); `mpl patch`, `mpl bar=<width>`, `mpl hist`, `mpl bar edge` (white edges),
+marker edge, 0.8pt default); `mpl patch`, `mpl bar=<width>`, `mpl hist`, `mpl bar edge` (white edges), `mpl bar outline` (black edges, 0.5pt,
+and a legend handle outlined the same way),
 `mpl hatch=<colour>`; `mpl stepfill` plus `mpl step` (stepfilled histogram and its outline); `mpl band`
 (fill_between at 0.2 without legend entry); `mpl yerr`, `mpl yerr black`, `mpl yerr thin` (error bars with
 caps); `mpl box`, `mpl fliers` (plt.boxplot with `boxplot prepared`).
 
 TikZ styles (on `\node` and `\draw`): `mpl text` (10pt), `mpl small` (8pt), `mpl arrow`, `mpl arrow filled`,
 `mpl arrow both` (annotate arrows, shortened 2pt), `mpl box`, `mpl box wheat`, `mpl box light` (text boxes),
-`mpl gap` (a white casing under a line), `panel label` (bold panel letter). Note that `mpl box` on an
+`mpl gap` (a white casing under a line), `panel label` (bold panel letter), `mpl legend frame` (the mid grey frame
+of `\mplwidelegend`). Note that `mpl box` on an
 `\addplot` is the box plot and on a `\node` the text box; the two live in different key families.
 
 Macros (inside an axis): `\axhline[opts]{y}`, `\axvline[opts]{x}`, `\axhspan[opts]{y0}{y1}`,
 `\axvspan[opts]{x0}{x1}`, `\sigbracket[opts]{x1}{x2}{y}{label}`, `\halo[colour]{text}`; after an axis:
-`\panellabel[opts]{name}{a}`; for broken axes: `\mplbreakmark{coordinate}`.
+`\panellabel[opts]{name}{a}` and `\mplwidelegend[legend options]{right}{gap}{entries}` (one framed legend across
+the figure, spacing between entries in the length `\mplwidelegendsep`, 8pt); for broken axes:
+`\mplbreakmark{coordinate}`.
 
 Colours: `C0` to `C9` (tab10, the names Matplotlib accepts), `C0L` to `C9L` (the light halves of tab20),
 `mplframe` (the legend edge, CCCCCC), `wheat`.
@@ -176,6 +190,9 @@ gallery. Links are in [Sources](#sources).
 - Bars: white edges between neighbours (`mpl bar edge`), the control hatched in its edge colour (`mpl hatch`),
   values in white bold inside tall bars and in colour above short ones, the spine redrawn over the bars
   (`mpl spines on top`). Source: gallery, Bar label demo; Rougier, book gallery (hatched bars).
+- Or the opposite edge: light fills outlined in black (`mpl bar outline`, edgecolor="black"), which part touching
+  bars on white and give the legend patches the same outline; the subject in saturated C0 among tab20's light
+  shades (`outlined-bars`). One of the two edge styles per paper.
 - Histograms: `mpl stepfill` at alpha 0.35 plus the outline in the full colour; all fills first, then all
   outlines, so no outline runs under the other group's fill; a fitted density scaled to counts
   (n × bin width × pdf). Source: Matplotlib's `histtype="stepfilled"` and `histtype="step"`.
@@ -211,7 +228,7 @@ gallery. Links are in [Sources](#sources).
   (`broken-axis`: supports on the ticks, nanoparticles and single atoms on the brackets).
 - Text size: 10pt for labels that carry the story, 8 or 9pt for notes, leaders and secondary labels, never
   below 8pt at the final size. Greek letters in math come from Computer Modern under `mathastext`; that is
-  acceptable, Latin letters and digits are DejaVu.
+  acceptable, Latin letters and digits are DejaVu (Jost with the option).
 
 ### Legends
 
@@ -222,6 +239,10 @@ gallery. Links are in [Sources](#sources).
   `forget plot` (the equivalent of `ax.legend(handles=[...])`, `calibration`).
 - One legend for a composite, above the panels (`mpl figure legend`, `subplots`), or in the empty corner cell
   of a joint plot (`joint`). Colours then mean the same in every panel.
+- A figure with no empty corner takes its legend in one frame across its whole width, on top
+  (`\mplwidelegend`, Matplotlib's `mode="expand"`): from the left edge of the tick or y labels to the right
+  spine, the entries centred, `\mplwidelegendsep` spreading the columns, 4 to 6pt between the frame and the axis
+  or panel title below it (`outlined-bars`). It costs one band of height and saves the data from any overlap.
 - No legend at all when the series are labelled directly, the axes are coloured like their series
   (`twin-axes`), or a text box carries the patches.
 
@@ -257,6 +278,10 @@ gallery. Links are in [Sources](#sources).
   letters on the title baseline at the outer left edge (gallery, Labelling subplots).
 - Spacing budget between panels: x tick labels plus x label about 0.85cm, a title about 0.55cm, y tick labels
   plus y label 1.2 to 1.3cm. Total width at most 14cm (5.5in), which `build_figure.py` checks.
+- For a two-column paper, with tick labels at 7 to 8pt, tighten: `xlabel style={yshift=3pt}` brings the x label
+  3pt closer to its tick labels, and rows of panels with an 8pt tick row, a 9pt x label and a 10pt title above
+  the next row need a `vertical sep` of about 1.75cm. At 1.6cm the next title reads as a caption of the panel
+  above; at 1.4cm they collide.
 - Use the empty cells: the corner of a joint plot holds the legend, the corners of a panel hold the key
   numbers (`subplots` T₅₀ key) and the conditions.
 
@@ -278,6 +303,9 @@ Numbers for planning a figure before the first build; all at the final size.
 | Quantity | Value |
 |---|---|
 | DejaVu Sans digit width | 6.36pt at 10pt, 5.73pt at 9pt, 5.09pt at 8pt |
+| Jost Medium digit width (`jost`) | 5.87pt at 10pt, 4.69pt at 8pt |
+| Jost Medium mixed text | about 0.46em, 4.6pt per character at 10pt: 14 % narrower than DejaVu |
+| En dash | 7.6pt at 10pt in Jost, 5.0pt in DejaVu: a range such as 10–20 under Jost needs about 0.6pt less font than its digits suggest |
 | Average character width, mixed text | about 0.55em: 5.6pt at 10pt, 5.0pt at 9pt, 4.5pt at 8pt (measured on labels and legend entries) |
 | Line height | 12pt at 10pt, 11pt at 9pt, 9.6pt at 8pt |
 | Rotated label (8pt) seen across | about 9pt, so rotated neighbours need 9 to 10pt of axis between them |
@@ -300,6 +328,7 @@ whether a legend or label covers data.
 - Every number printed in the figure matches the Python output; units in every axis label.
 - The same entity has the same colour in every panel.
 - Width verdict ok; a LuaLaTeX figure builds from its magic comment.
+- With `jost`: `pdffonts` lists Jost only, no CMR (digits of math mode, so tick labels, would be the first).
 - The comment block at the top of the file says what the figure shows and where the numbers come from.
 
 ## Sources
@@ -329,5 +358,9 @@ whether a legend or label covers data.
   [Contour label demo](https://matplotlib.org/stable/gallery/images_contours_and_fields/contour_label_demo.html).
 - Matplotlib's `matplotlibrc` defaults (rcParams) for every size, width and colour of the frame; the values in
   `classicfig.sty` are converted to points.
+- Matplotlib's [`legend`](https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.legend.html) (`mode="expand"`,
+  `bbox_to_anchor`, `handlelength`, `handleheight`) for `\mplwidelegend` and the outlined handles.
+- [Jost](https://github.com/indestructible-type/Jost) by Indestructible Type, SIL Open Font License 1.1; its four
+  static Latin files ship in `assets/fonts/jost/` with the license (from Fontsource's Latin subset).
 
 These sources are paraphrased and linked; no text, code or figure of them is copied into this repository.

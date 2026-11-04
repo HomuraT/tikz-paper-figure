@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+Jost and a framed legend for the classic style.
+
+- `classicfig.sty`: package option `jost` sets text and math in Jost Medium and Bold (LuaLaTeX; fontspec with `no-math`, so tick labels stay out of Computer Modern; fonts from `\classicfontpath`, default `fonts/`). Plot style `mpl bar outline` (black edges, outlined legend handle 2em x 0.7em); macro `\mplwidelegend[legend options]{right}{gap}{entries}`, one legend frame across the whole figure (Matplotlib's `mode="expand"`), with `\mplwidelegendsep` and the TikZ style `mpl legend frame`. Without the option and the new keys every classic example renders pixel for pixel as before (all 18 rebuilt with the old and the new file and compared).
+- Bundle Jost (Indestructible Type, SIL OFL 1.1; static Latin files from Fontsource) in `assets/fonts/jost/` with `OFL.txt`; the READMEs note this exception to the CC0 dedication of `assets/`.
+- New classic example `outlined-bars` (ablation bars in Jost, outlined, with the framed legend); classic contact sheet regenerated (19 renders), gallery and counts updated (64 examples). The banner image still reads 63.
+- References: `classic.md` (the option, the keys, outlined bars and the framed legend under Craft, tighter label and row spacing for two-column papers, Jost widths in Layout arithmetic, a `pdffonts` check), two pitfalls (fontspec's math digits, the legend's 2.4pt offset), `SKILL.md` classic section; `check_env.py` reports fontspec.
+
 ## 0.2.3 (2026-10-14)
 
 Narrower triggering.

@@ -46,7 +46,7 @@ SHEETS: dict[str, Sheet] = {
     "classic": Sheet(EXAMPLES / "classic" / "gallery.png", (EXAMPLES / "classic",), [
         ("Classic style (classicfig.sty): lines and points", ["kinetics", "spectrum", "errorbars", "twin-axes", "waterfall"]),
         ("Distributions", ["histogram", "boxplot", "raincloud"]),
-        ("Categories and fields", ["bars", "heatmap", "radar", "contour", "surface3d"]),
+        ("Categories and fields", ["bars", "outlined-bars", "heatmap", "radar", "contour", "surface3d"]),
         ("Composite figures", ["calibration", "joint", "xrd", "broken-axis", "subplots"]),
     ], cols=5),
     "ontology": Sheet(EXAMPLES / "ontology" / "gallery.png", (EXAMPLES / "ontology",), [

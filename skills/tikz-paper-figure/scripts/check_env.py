@@ -43,6 +43,7 @@ ITEMS: list[Item] = [
     Item("DejaVuSans.sty", "tex", "classicfig.sty (text font of the classic style)", "TeX Live package dejavu", required=False),
     Item("mathastext.sty", "tex", "classicfig.sty (math and digits in DejaVu Sans)", "TeX Live package mathastext", required=False),
     Item("contour.sty", "tex", "classicfig.sty (\\halo, white outlines behind labels)", "TeX Live package contour", required=False),
+    Item("fontspec.sty", "tex", "classicfig.sty option jost (Jost text, with lualatex)", "TeX Live package fontspec", required=False),
     Item("numpy", "python", "assets/examples/classic/data/make_data.py (data of the classic examples)", "pip install numpy", required=False),
 ]
 

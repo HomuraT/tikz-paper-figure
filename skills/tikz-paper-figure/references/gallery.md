@@ -1,6 +1,6 @@
 # Gallery: every example in this skill
 
-All sixty-three renders on one page, with the question each answers and where its source and recipe live, in
+All sixty-four renders on one page, with the question each answers and where its source and recipe live, in
 two styles: the house style (card figures, bar panels, `plotfig.sty` data plots) and the classic style
 (`classicfig.sty`, Matplotlib's look), plus nine ontology and RDF diagrams across both. Paths are relative
 to the skill root. Open the render closest to the figure at hand before drawing; it is the target.
@@ -12,7 +12,7 @@ after adding or re-rendering an example.
 Contents: [Card figures](#card-figures-cardfigsty) (3) · [Bar panels](#benchmark-bar-panels-cardfigsty) (1) ·
 [Data plots](#data-plots-plotfigsty) (28): amounts, gains and paired data, trends, classifier quality,
 distributions, composition, matrices · [Composite figures](#composite-figures) (4) ·
-[Classic style](#classic-style-classicfigsty) (18): lines and points, distributions, categories and fields,
+[Classic style](#classic-style-classicfigsty) (19): lines and points, distributions, categories and fields,
 composite figures · [Ontology and RDF diagrams](#ontology-and-rdf-diagrams) (9).
 
 ## Card figures (cardfig.sty)
@@ -421,6 +421,14 @@ points out the bimodal route whose box looks like any other.
 
 Yield by solvent for a catalyst and a hatched blank, white bar edges, values inside the tall bars and above
 the short ones, fold-change bridges between each pair, a one-row legend in the free upper band.
+
+#### outlined-bars: an ablation with one legend frame across the figure
+
+![outlined-bars](../assets/examples/classic/outlined-bars.png)
+
+Four variants on two model sizes with the `jost` option (Jost Medium, LuaLaTeX): light fills outlined in black,
+the full variant in C0, a value above every bar, the legend in one mid grey frame from the y label to the right
+spine (`\mplwidelegend`, Matplotlib's `mode="expand"`), its handles outlined like the bars.
 
 #### heatmap: a value on a grid of two factors
 
