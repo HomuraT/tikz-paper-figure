@@ -9,7 +9,7 @@ to the skill root. Open the render closest to the figure at hand before drawing;
 ontology diagrams; regenerate them with `python scripts/gallery_sheet.py`
 after adding or re-rendering an example.
 
-Contents: [Card figures](#card-figures-cardfigsty) (3) · [Bar panels](#benchmark-bar-panels-cardfigsty) (1) ·
+Contents: [Card figures](#card-and-stage-pipeline-figures-cardfigsty) (3) · [Bar panels](#benchmark-bar-panels-cardfigsty) (1) ·
 [Data plots](#data-plots-plotfigsty) (28): amounts, gains and paired data, trends, classifier quality,
 distributions, composition, matrices · [Composite figures](#composite-figures) (4) ·
 [Classic style](#classic-style-classicfigsty) (19): lines and points, distributions, categories and fields,
