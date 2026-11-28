@@ -81,6 +81,8 @@ Never draw full-width dark gradient title bars or `blur shadow` on cards or stag
 % Legend: \cfpillswatch{cfDataFill}~Data / System  \cfswatch{cfRuleFill}~Rule-based  \cfswatch{cfLlmFill}\,\aisparkle~LLM-guided
 ```
 
+**One title per node.** A node holds one bold title (two lines when it is long, as `Doc Filtering` / `\& Chunking`) and at most one icon. No subtitle: a second line of small grey text under the title (`Run Tool Calls` over `built-ins, bash, skills, MCP`) reads as a footnote inside the box and halves the type size where the eye looks first. cardfig has no style for it on purpose. Fold the information into the title (`Claim & Merge`), put it on an edge as an italic `cf verb` label (`> 5 s`, `interrupt`), name it in the container pill (`Extensible Tools`), or leave it to the caption.
+
 `\nodeicon{colour}{icon}` puts a 9pt coloured fontawesome icon before a node label (the accent of the node's fill: `cfDataAcc`, `cfRuleAcc`, `cfLlmAcc`); `\smallicon{colour}{icon}` is the same at text size, for chips, table names and group labels.
 
 **No notes under or at the bottom of a card.** Earlier versions wrote the baseline into a footer band (`\cardfoot`, "earlier work: the file to edit is given") and the card's message into an orange pill above it (`\cardpill`, "the issue names no file"). Both are off by default now (`\cardfh` is 0pt): they repeat what the caption says, crowd the card bottom and break the clean container look. Put the contrast and the message in the caption; below the cards goes only the legend row. The macros remain so that old figures compile.

@@ -10,7 +10,8 @@
 % containers with a dark pill title on the top border; inner nodes with a charcoal outline, a pastel fill that
 % carries the meaning, bold or monospace charcoal text and a small coloured icon; charcoal Stealth arrows;
 % italic bold edge labels; one row of swatches under the figure as the legend. No notes under or inside the
-% bottom of a card (footer bands and pills are off by default; the caption carries the contrast).
+% bottom of a card (footer bands and pills are off by default; the caption carries the contrast), and no small
+% grey subtitle inside a node: one title per node.
 %
 % Everything here is a style or a macro. The figure file only places elements.
 % See SKILL.md and references/elements.md of the tikz-paper-figure skill for how the pieces are meant to be used.
@@ -92,7 +93,9 @@
   % Fixed-size card panel (uses the same crisp charcoal-outlined surface and hard-offset shadow)
   panel/.style={fill=cfCardBg, rounded corners=4.8pt, minimum width=\cardw, minimum height=\cardh,
                 anchor=north west, inner sep=0pt, cf shadow},
-  % 3-role semantic nodes for method/pipeline diagrams
+  % 3-role semantic nodes for method/pipeline diagrams. One title per node (bold, may wrap to two lines, optional
+  % \nodeicon); never a second line of small grey text under it. There is deliberately no subtitle style: fold the
+  % information into the title, move it to an italic edge label (cf verb), or drop it.
   cf box/.style={draw=cfInk, line width=0.72pt, fill=white, rounded corners=3.2pt,
                  font=\bfseries\fontsize{8.2}{9.2}\selectfont, text=cfInk, align=center,
                  inner xsep=4.2pt, inner ysep=2.8pt, cf shadow sm},
