@@ -10,7 +10,7 @@
 
 ## 内容
 
-- 样式包。`cardfig.sty` 提供带深色标题栏、标签条、脚注带和阴影的卡片，以及基准条形面板；`plotfig.sty` 给 pgfplots 一个 `paper` 坐标轴样式，同一套字体与配色，系列名直接标在图上，柱从零起，灰色刻度，数字用正文字体。
+- 样式包。`cardfig.sty` 提供浅灰卡片与阶段容器（顶边浮动深色胶囊标题）、深色描边的浅色节点与小图标、斜体箭头标签和底部一行图例（卡片下方不加注解），以及基准条形面板；`plotfig.sty` 给 pgfplots 一个 `paper` 坐标轴样式，同一套字体与配色，系列名直接标在图上，柱从零起，灰色刻度，数字用正文字体。
 - 经典风格 `classicfig.sty`：把 Matplotlib 的默认参数（rcParams）搬进 pgfplots（DejaVu Sans、四边框、tab10 配色、圆角图例框），并为认真的 Matplotlib 用户常加的每一处打磨配一个键或宏：浅色网格、白边标记点、文字白色描边、区间色带、文本框、显著性括号、断轴、整张组合图共用的图例。
 - 三个模板（`template.tex`、`template-bars.tex`、`template-plot.tex`）和 64 个带渲染图的范例：统一风格（卡片与数据图共用字体配色的那一套）3 张卡片图、1 张条形面板、28 张数据图、4 张组合图；经典风格 14 张单图和 5 张组合图（拟合加残差、散点加边际分布、局部放大插图、断轴、拼图），其中一张用样式包的 `jost` 选项换成 Jost 字体，附生成数据的 numpy 脚本；另有 9 张本体与 RDF 图：3 张记法示例（W3C RDF、VOWL、TBox/ABox）和 6 张柔和配色关系图，含 26–28 个节点的密集示例；`softontology.sty` 统一节点、白底属性值、连线和分区样式。
 - 脚本。`build_figure.py` 编译（默认 pdflatex，文件要求时用 LuaLaTeX）、清理、对照正文宽度检查尺寸并输出 PNG；`bars_from_csv.py`、`flows_from_csv.py`、`treemap_from_csv.py` 从数据生成图；`palette_check.py` 在模拟色觉缺陷下测量配色距离；`compare_sheet.py` 把两版图叠成一张对照；`gallery_sheet.py` 拼出范例总览；`check_env.py` 列出本机装了什么。

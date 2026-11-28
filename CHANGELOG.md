@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+Card figures in the look of the stage-pipeline figure; no notes under the cards.
+
+- `cardfig.sty` v2.1: teaser-card elements take the visual language of `pipeline-stages` (the reference look): chips, tables, code blocks, document pages and class boxes have charcoal outlines and pastel fills (`keptfill`, `addfill`, `dbAfill`, `dbBfill` now E3E8FB, FCE2D6, D9F2E6, EEE5F8; the accent hues are unchanged and shared with `plotfig.sty`); connectors are charcoal Stealth arrows with the orange question badge as the only accent; arrow and stage labels are italic bold; legend swatches are outlined and `\cardlegend` sets 7.6pt (`cf legend`). New `glab` group labels, `\nodeicon` and `\smallicon` for coloured node icons, `thead` for table header rows. `\cardfh` defaults to 0pt: no footer band, and `\cardfoot` / `\cardpill` are kept only so that old figures compile.
+- Examples `teaser-points` and `io-two-cards` rebuilt without footer bands, conclusion pills or corner icons, with one legend row; `pipeline-stages` and `template-pipeline` use `\nodeicon`; `template.tex` drops the footer and pill sections; `tbox-abox` re-rendered (shadows and swatches); house and ontology contact sheets regenerated.
+- `SKILL.md`, `references/elements.md`, `references/gallery.md`, `references/pitfalls.md`: notes under or at the bottom of a card are off by default, the caption carries the contrast and the message, the legend is one row of swatches.
+
 Jost and a framed legend for the classic style.
 
 - `classicfig.sty`: package option `jost` sets text and math in Jost Medium and Bold (LuaLaTeX; fontspec with `no-math`, so tick labels stay out of Computer Modern; fonts from `\classicfontpath`, default `fonts/`). Plot style `mpl bar outline` (black edges, outlined legend handle 2em x 0.7em); macro `\mplwidelegend[legend options]{right}{gap}{entries}`, one legend frame across the whole figure (Matplotlib's `mode="expand"`), with `\mplwidelegendsep` and the TikZ style `mpl legend frame`. Without the option and the new keys every classic example renders pixel for pixel as before (all 18 rebuilt with the old and the new file and compared).

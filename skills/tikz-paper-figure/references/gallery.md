@@ -17,13 +17,13 @@ composite figures · [Ontology and RDF diagrams](#ontology-and-rdf-diagrams) (9)
 
 ## Card and stage-pipeline figures (cardfig.sty)
 
-Schematics and method/workflow diagrams: crisp charcoal-outlined off-white cards (`#F7F8FA`, `0.72pt` border), subtle hard-offset shadows (never blurred shadows or full-width dark gradient header bars), and compact floating dark charcoal title pills (`#262A30`) perched on the top border. Building blocks and sizes in `references/elements.md`; workflow in `SKILL.md`, sections 1 to 5.
+Schematics and method/workflow diagrams in one visual language, with `pipeline-stages` as the reference: light grey cards with a charcoal outline (`#F7F8FA`, `0.72pt` border), subtle hard-offset shadows (never blurred shadows or full-width dark gradient header bars), compact floating dark charcoal title pills (`#262A30`) perched on the top border; inside, charcoal-outlined nodes with pastel fills and small coloured icons, charcoal arrows with italic labels, and one legend row of swatches under the figure. No notes under or at the bottom of a card. Building blocks and sizes in `references/elements.md`; workflow in `SKILL.md`, sections 1 to 5.
 
 ### teaser-points: three parallel points
 
 ![teaser-points](../assets/examples/teaser-points.png)
 
-Figure 1 of a paper whose text enumerates two to four difficulties or contributions. One crisp charcoal-outlined card per point, floating dark title pill with numbered badge matching the enumeration, a document page with highlighted phrases, chips, a table with one highlighted cell, an orange pill stating the open decision, and a subtle footer band with the baseline assumption.
+Figure 1 of a paper whose text enumerates two to four difficulties or contributions. One card per point, floating dark title pill with numbered badge matching the enumeration, a document page with highlighted phrases, mint/lilac/blue chips, a table with one highlighted cell, an orange question badge on the open decision, and one legend row. The message of each card and the baseline it differs from go into the caption, not under the cards.
 Source `assets/examples/teaser-points.tex`; skeleton `assets/template.tex`.
 
 ### pipeline-stages: method and workflow stages
@@ -37,9 +37,9 @@ Source `assets/examples/pipeline-stages.tex`; skeleton `assets/template-pipeline
 
 ![io-two-cards](../assets/examples/io-two-cards.png)
 
-Two cards for one transformation. Left: the question as a document page and the schema as teal tables. Right:
-a code block with the grounded tokens highlighted and a blue result table. A legend spans both cards. Two cards
-need not fill the text width. Source `assets/examples/io-two-cards.tex`.
+Two cards for one transformation, joined by a stage arrow with an italic label. Left: the question as a document
+page and the schema as mint-headed tables. Right: a code block with the grounded tokens highlighted and a
+blue-headed result table. A legend row spans both cards. Two cards need not fill the text width. Source `assets/examples/io-two-cards.tex`.
 
 ## Benchmark bar panels (cardfig.sty)
 

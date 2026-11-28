@@ -6,14 +6,21 @@ Contents: palette, geometry and budgets, cards, stage arrows and legend, tables,
 
 ## Palette
 
+Sampled from the reference method figure (`assets/examples/pipeline-stages.png`). Every inner element is a charcoal outline around a pastel fill; the accent hue of a fill colours only icons, table names and the question badge. Outlines, arrows and text stay charcoal.
+
 | name | hex | fill | meaning |
 |---|---|---|---|
-| `hdr` | 2D3748 | | title bar, stage arrows |
-| `kept` | 2B6CB0 | `keptfill` EBF4FF | target side; what is kept, accepted, extracted or produced (`prop` chips, `cls` boxes, `code`, `tblK`) |
-| `addc` | DD6B20 | `addfill` FFF1E4 | the difficulty; what the input leaves open; what a step adds; the cell that changed (`pill`, `qb`, `hi`, `hl`, `added`) |
-| `dbA` | 2C7A7B | `dbAfill` E6FFFA | source A, or the only source (`colA`, `tblA`, `\dbicon{..}{dbA}`) |
-| `dbB` | 6B46C1 | `dbBfill` F3EBFF | source B, or a second kind of input such as candidates (`colB`, `tblB`) |
-| `ink` | 1A202C | | body text |
+| `cfInk` / `ink` | 1F2329 | | outlines (0.6 to 0.72pt), arrows, text |
+| `cfMuted` | 555E6B | | group labels, dashed auxiliary arrows, foreign keys |
+| `cfCardBg` | F7F8FA | | card and stage container surface |
+| `cfPillDark` / `hdr` | 262A30 | | floating title pills |
+| `cfDataAcc` | 2FA37E | `cfDataFill` D9F2E6 | pipeline: data / system (rounded `cf pill, cf data`) |
+| `cfRuleAcc` | 5968C4 | `cfRuleFill` E3E8FB | pipeline: rule-based operation (`cf box, cf rule`) |
+| `cfLlmAcc` | DF6E38 | `cfLlmFill` FCE2D6 | pipeline: LLM-guided operation (`cf box, cf llm` + `\aisparklebadge`) |
+| `kept` | 2B6CB0 | `keptfill` E3E8FB | target side; what is kept, accepted, extracted or produced (`prop` chips, `cls` boxes, `tblK`) |
+| `addc` | DD6B20 | `addfill` FCE2D6 | the difficulty; what the input leaves open; what a step adds; the cell that changed (`qb`, `hi`, `hl`, `added`) |
+| `dbA` | 2C7A7B | `dbAfill` D9F2E6 | source A, or the only source (`colA`, `tblA`, `\dbicon{..}{dbA}`) |
+| `dbB` | 6B46C1 | `dbBfill` EEE5F8 | source B, or a second kind of input such as candidates (`colB`, `tblB`) |
 | grey | `black!35` line, `black!7` fill, `black!50` text | | present but not in play (`faint`, `faintcls`) |
 | `barblue` | 007DFF | | bar panels only: our system's bar (`ours`); the card blue is too dark beside a grey bar |
 | `bargrey` | E7E7E7 | | bar panels only: every other bar (`bar`) |
@@ -25,12 +32,12 @@ Contents: palette, geometry and budgets, cards, stage arrows and legend, tables,
 | `\cardw` | 4.35cm | 3.95cm when stage arrows need a wider gap; 4.8cm for two cards |
 | `\cardh` | 4.45cm | raise it when a card stacks two tables (4.8cm); set it once for the tallest card |
 | `\cardgap` | 0.35cm | 0.95cm with stage arrows |
-| `\cardhh` | 0.6cm | title bar |
-| `\cardfh` | 0.5cm | footer band; `0pt` removes it |
+| `\cardhh` | 0.52cm | clearance below the floating title pill |
+| `\cardfh` | 0pt | footer band; off by default, only for old figures |
 
 **Horizontal.** Width budget for a 5.5in text width: `n*\cardw + (n-1)*\cardgap <= 13.8cm`. Both three-card configurations give 13.75cm; two 4.8cm cards with a 0.95cm gap give 10.55cm and do not fill the line, which is fine.
 
-**Vertical.** The body runs from `-\cardhh` to `-\cardh+\cardfh`. With pills, content must end above `-\cardh+\cardfh+0.55cm` (the pill centre is `\cardfh+0.34cm` above the bottom and the pill is about 0.4cm tall). Without pills, leave 0.25cm above the footer band.
+**Vertical.** The body starts about 0.6cm below the top border (the floating pill reaches 0.25cm into the card) and ends 0.3cm above the bottom border, so `\cardh` is the depth of the lowest element plus 0.3cm. Nothing is placed under a card except the legend row, 0.32cm below.
 
 **Element sizes**, to plan a card on paper before writing coordinates:
 
@@ -40,32 +47,30 @@ Contents: palette, geometry and budgets, cards, stage arrows and legend, tables,
 | table column | 0.105cm per monospace character at 6.5pt + 0.2cm; `New York City` needs 1.55cm |
 | document page | 0.35cm (inner sep) + 0.25cm (label line) + 0.28cm per text line |
 | `\dbicon` | 0.3 x 0.45cm at scale 1, 0.22 x 0.32cm at 0.72; the position is its bottom-left corner |
-| chip, pill | about 0.42cm tall; a pill holds about 28 characters in a 4.35cm card |
+| chip | about 0.42cm tall |
 | class box | 0.4cm header + 0.26cm per property row |
-| question badge | 0.32cm |
-| title | about 17 characters at 8.5pt bold in a 4.35cm bar next to badge and icon |
-| footer | about 10 characters per cm of card width at 6.3pt |
-| legend | 0.11cm per character at 7pt + 0.46cm per swatch + `\legsep` (0.4cm); must fit the width of the card row |
+| question badge | 0.34cm |
+| title pill | about 0.13cm per character at 8pt bold + 0.4cm, + 0.4cm with a badge; keep it under two thirds of the card width |
+| arrow label | about 0.13cm per character at 7.2pt italic bold; a stage label needs the gap to be its width + 0.2cm |
+| legend | 0.12cm per character at 7.6pt + 0.45cm per swatch + `\legsep` (0.4cm); must fit the width of the card row |
 
 Beside a document page of text width 1.55cm in a 4.35cm card, about 1.5cm remain for chips; a table wider than that goes under the page instead of beside it. Long cell values (a city name, a file path) decide between a horizontal and a vertical card layout; check them first.
 
 ## Cards, floating title pills, and stage-pipeline containers
 
-Never draw full-width dark gradient title bars or `blur shadow` on cards or stage frames. Both teaser cards (`\cardpanels`) and method/pipeline stage diagrams (`stage card` + `stage pill`) use the same crisp charcoal-outlined off-white container (`#F7F8FA`, `cfInk` `0.72pt`, hard-offset `cf shadow`) and compact floating dark charcoal title pill (`#262A30`) perched on the top border.
+Never draw full-width dark gradient title bars or `blur shadow` on cards or stage frames. Both teaser cards (`\cardpanels`) and method/pipeline stage diagrams (`stage card` + `stage pill`) use the same crisp charcoal-outlined light grey container (`#F7F8FA`, `cfInk` `0.72pt`, hard-offset `cf shadow`) and compact floating dark charcoal title pill (`#262A30`) perched on the top border.
 
 ```latex
 % Fixed-size teaser / comparison cards:
-\cardpanels{3}                       % P1 P2 P3: crisp charcoal outline, off-white surface, hard shadow
+\cardpanels{3}                       % P1 P2 P3: crisp charcoal outline, light grey surface, hard shadow
 \cardheadn{P1}{1}{Issue}             % floating dark pill on P1.north west with numbered badge
 \cardhead{P2}{Output}                % floating dark pill without badge
-\cardicon{P1}{bug}                   % subtle muted icon at top-right inside corner
-\cardfoot{P1}{earlier work: the file to edit is given}
-\cardpill{P1}{the issue names no file}
+\cardicon{P1}{bug}                   % optional muted icon in the top-right inside corner; usually left out
 
 % Method / pipeline stage containers with 3-role semantic nodes (see template-pipeline.tex):
-\node[cf pill, cf data] (in) {Input Data};             % Data / System (mint rounded pill)
-\node[cf box, cf rule]  (op) {Rule-Based Step};        % Rule-based operation (cool-blue box)
-\node[cf box, cf llm]   (lm) {LLM-Guided Step};        % LLM-guided operation (warm-peach box)
+\node[cf pill, cf data] (in) {\nodeicon{cfDataAcc}{database}Input Data};   % Data / System (mint rounded pill)
+\node[cf box, cf rule]  (op) {\nodeicon{cfRuleAcc}{filter}Rule-Based Step}; % Rule-based operation (cool-blue box)
+\node[cf box, cf llm]   (lm) {\nodeicon{cfLlmAcc}{edit}LLM-Guided Step};   % LLM-guided operation (warm-peach box)
 \begin{scope}[on background layer]
   \node[stage card, inner xsep=2.2mm, inner ysep=1.5mm, fit=(op) (lm)] (c2) {};
 \end{scope}
@@ -76,7 +81,9 @@ Never draw full-width dark gradient title bars or `blur shadow` on cards or stag
 % Legend: \cfpillswatch{cfDataFill}~Data / System  \cfswatch{cfRuleFill}~Rule-based  \cfswatch{cfLlmFill}\,\aisparkle~LLM-guided
 ```
 
-Why a footer band: the card body shows the situation of this paper, the footer names the baseline it differs from, so the contrast is inside the card and needs no arrow. Why a pill instead of a loose orange sentence: three loose sentences land at three heights; pills with a fixed offset line up without thought.
+`\nodeicon{colour}{icon}` puts a 9pt coloured fontawesome icon before a node label (the accent of the node's fill: `cfDataAcc`, `cfRuleAcc`, `cfLlmAcc`); `\smallicon{colour}{icon}` is the same at text size, for chips, table names and group labels.
+
+**No notes under or at the bottom of a card.** Earlier versions wrote the baseline into a footer band (`\cardfoot`, "earlier work: the file to edit is given") and the card's message into an orange pill above it (`\cardpill`, "the issue names no file"). Both are off by default now (`\cardfh` is 0pt): they repeat what the caption says, crowd the card bottom and break the clean container look. Put the contrast and the message in the caption; below the cards goes only the legend row. The macros remain so that old figures compile.
 
 When one card ends up with more air than the others, balance the gaps above and below its elements and leave it; do not enlarge an element to fill space. Lower `\cardh` only if every card has air.
 
@@ -84,18 +91,18 @@ When one card ends up with more air than the others, balance the gaps above and 
 
 ```latex
 \setlength{\cardgap}{0.95cm}          % before \cardpanels
-\cardstage{P1}{P2}{extract}           % arrow across the gap at the middle of the body area, small-caps label above
-\cardlegend{P2}{%                     % one node centred under the middle card (odd card counts)
-  \legswatch{draw=kept, fill=keptfill} extracted entity\legsep
-  \legswatch{faint, fill=black!7} not used\legsep
-  \legswatch{added, fill=addfill} added by the merge\legsep
-  \legline{pop} derived from\legsep
+\cardstage{P1}{P2}{extract}           % bold charcoal arrow across the gap, italic bold label above
+\cardlegend{P2}{%                     % one row centred under the middle card (odd card counts)
+  \legswatch{fill=keptfill}~extracted entity\legsep          % outlined swatch: charcoal border, pastel fill
+  \legswatch{faint, fill=black!7}~not used\legsep
+  \legswatch{fill=addfill, draw=addc}~added by the merge\legsep
+  \legline{pop}~derived from\legsep
   {\color{kept}\faIcon{key}}\, key}
 \cardlegendspan{P1}{P2}{...}          % centred between the outer edges of two cards (even card counts)
 \renewcommand{\legsep}{\hspace{0.3cm}}   % before \begin{document}, when the legend runs wide
 ```
 
-The legend is one node so its width is measured once and it centres itself. Size it with the budget above before building; the width verdict of the build script does not see a legend that overhangs the cards. With a legend in the figure, the caption does not explain the colours again.
+The legend is one node so its width is measured once and it centres itself; it is set in `cf legend` (7.6pt), like the 3-role legend of the pipeline figures. It names fills and line styles only, never a finding. Size it with the budget above before building; the width verdict of the build script does not see a legend that overhangs the cards. With a legend in the figure, the caption does not explain the colours again.
 
 ## Tables
 
@@ -116,7 +123,7 @@ The legend is one node so its width is measured once and it centres itself. Size
 \node[tnote] at ($(aemp.south west)+(0,-0.12cm)$) {$\dagger$ in miles, \tikzmarknode[hl]{u1}{1 mi = 1.609 km}};   % table footnote
 ```
 
-- `tblA` / `tblB` tint the header row with the source colour, `tblK` with the target blue; plain `tbl` has no tint; `nodes={cell, faint, fill=black!3}` greys a whole table.
+- `tblA` / `tblB` give the header row the source fill (mint, lilac) in bold monospace, `tblK` the target blue; plain `tbl` has no tint; `nodes={cell, faint, fill=black!3}` greys a whole table. Cell borders are charcoal at 70%.
 - Every column gets a `text width`, otherwise rows of different content come out uneven.
 - `|[hi]|` before a cell gives it the orange border and fill: the cell the story is about (`test\_empty & fail & |[hi]| pass \\`).
 - Cells are named `<matrix>-<row>-<col>`; connect to `aemp-1-3.east`, `tt-2-3.south`, etc. `(tt.south -| tt-2-3)` is the table bottom under a column.
@@ -126,28 +133,28 @@ The legend is one node so its width is measured once and it centres itself. Size
 ## Chips
 
 ```latex
-\node[grp, anchor=west] at ($(P2.north west)+(0.3cm,-0.92cm)$) {\faIcon{layer-group}\ candidates};   % group label
-\node[grp, anchor=east] at ($(P2.north east)+(-0.3cm,-0.92cm)$) {{\color{kept}\faIcon{check}}\ accepted};
-\node[colA, anchor=east] at ($(P1.north east)+(-0.3cm,-1.5cm)$) (f1) {parse.py};        % teal chip: source A
-\node[colB, anchor=west] at ($(P2.north west)+(0.3cm,-1.4cm)$) (c1) {patch A};          % violet chip: source B / candidates
-\node[prop, anchor=east] at ($(P2.north east)+(-0.3cm,-1.95cm)$) (a1) {patch};          % blue chip: target side, result
+\node[glab, anchor=west] at ($(P2.north west)+(0.3cm,-0.66cm)$) {\smallicon{dbB}{layer-group}candidates};   % group label
+\node[glab, anchor=east] at ($(P2.north east)+(-0.3cm,-0.66cm)$) {\smallicon{kept}{check}accepted};
+\node[colA, anchor=east] at ($(P1.north east)+(-0.3cm,-1.2cm)$) (f1) {parse.py};        % mint chip: source A
+\node[colB, anchor=west] at ($(P2.north west)+(0.3cm,-1.2cm)$) (c1) {patch A};          % lilac chip: source B / candidates
+\node[prop, anchor=east] at ($(P2.north east)+(-0.3cm,-1.75cm)$) (a1) {patch};          % blue chip: target side, result
 \dbchip{$(P2.north west)+(0.3cm,-1.4cm)$}{colA}{c1}{dbA}{first}                          % chip with a small cylinder inside its left end
 ```
 
-Group labels (`grp`) are small caps at 6pt and sit on one line across the card; they tell the reader which side is which without a box around each side. Chips read as tags; use them for things that have a name and no internal structure (columns, files, candidates, a result value).
+Group labels (`glab`) are 6.3pt bold in muted charcoal with a small coloured icon, on one line across the card; they tell the reader which side is which without a box around each side. (`grp`, small caps at 6pt, is kept for the ontology figures.) Chips have a charcoal outline and a pastel fill; the fill, not the outline, says the side. Chips read as tags; use them for things that have a name and no internal structure (columns, files, candidates, a result value).
 
-## Question badge and orange connectors
+## Question badge and connectors
 
 ```latex
-\node[qb] at ($(P2.north)+(0,-1.95cm)$) (q2) {?};    % orange disc, the open decision
+\node[qb] at ($(P2.north)+(0,-1.75cm)$) (q2) {?};    % orange disc with charcoal rim, the open decision
 \node[qb] at (...) (q3) {$\Sigma$};                   % other glyphs: $\Sigma$ for a sum, $\times$ for a conversion, + for a union
-\draw[wire] (c1.east) -- (q2);                        % plain orange line into the badge
+\draw[wire] (c1.east) -- (q2);                        % plain charcoal line into the badge
 \draw[wire] (c2.east) -- (q2);
-\draw[arr] (q2) -- (a1.west);                         % orange arrow out of it
-\draw[fed] (ta-2-1.west) -- (ta-2-1.west -| jx) -- (tb-2-1.west -| jx) -- (tb-2-1.west);   % dashed link with rounded corners
+\draw[arr] (q2) -- (a1.west);                         % charcoal Stealth arrow out of it
+\draw[fed] (ta-2-1.west) -- (ta-2-1.west -| jx) -- (tb-2-1.west -| jx) -- (tb-2-1.west);   % muted dashed link, rounded corners
 ```
 
-The badge sits at the point where the system has to decide or compute something the inputs do not state. Put it on the connector, not beside it. Inputs come in with `wire`, the result goes out with `arr`. Math glyphs in the badge come out in Computer Modern bold and match the sans well enough at this size.
+The badge is the one orange element on the connectors; the lines themselves are charcoal, as in the stage figures. It sits at the point where the system has to decide or compute something the inputs do not state. Put it on the connector, not beside it. Inputs come in with `wire`, the result goes out with `arr`. Math glyphs in the badge come out in Computer Modern bold and match the sans well enough at this size.
 
 ## Document page with highlighted phrases
 
@@ -163,25 +170,25 @@ The badge sits at the point where the system has to decide or compute something 
 ```
 
 - `\docpage` draws the page, its folded corner, the cut-corner shadow and the small label (icon + LABEL). The second optional argument is the icon (`file-alt` default, `comment-dots` for a question, `book` for a manual). The first line of the body is a blank line under the label.
-- `hl` boxes a phrase in orange. The connector leaves the page at the height of that phrase, which is what ties the text to the element on the right.
+- `hl` boxes a phrase in peach with an orange rim; the text stays charcoal. The connector leaves the page at the height of that phrase, which is what ties the text to the element on the right.
 - Three ways to use a mark: `(bx |- m1.center)` takes the y, `(m1.center |- qy)` takes the x, `(d.south -| m1.center)` puts a node edge under it. All work outside `$...$` and need `overlay` on the node or path; see pitfalls.
 - Hyphenation is off inside `doc`; if a word does not fit, shorten the text or widen `text width`, never let it break.
 
 ## Code block
 
 ```latex
-\node[grp, anchor=south west] at ($(P2.north west)+(0.3cm,-0.97cm)$) {{\color{kept}\faIcon{code}}\ sql};
-\node[code, anchor=north west, text width=3.85cm] at ($(P2.north west)+(0.3cm,-1.02cm)$) (s) {%
+\node[glab, anchor=south west] at ($(P2.north west)+(0.3cm,-0.67cm)$) {\smallicon{kept}{code}SQL};
+\node[code, anchor=north west, text width=3.85cm] at ($(P2.north west)+(0.3cm,-0.72cm)$) (s) {%
   \textbf{SELECT} \tikzmarknode[hl]{s1}{e.name}\\
   \textbf{FROM} emp e\\
   \textbf{JOIN} unit u \textbf{ON} e.unit = u.id\\
   \textbf{WHERE} u.name = \tikzmarknode[hl]{s2}{\textquotesingle R\&D\textquotesingle}};
-\draw[obj] (s.south -| r.north) -- node[caplab, right] {execute} (r.north);   % blue arrow with a small-caps label
+\draw[obj] (s.south -| r.north) -- node[caplab, right] {execute} (r.north);   % charcoal arrow with an italic bold label
 ```
 
-- `code` is a blue-bordered box in the monospace font with `align=left`; lines end with `\\`, keywords in `\textbf`. Leading spaces after `\\` are dropped, so indent with `~~` or reflow the line.
+- `code` is a charcoal-outlined white box in the monospace font with `align=left`; lines end with `\\`, keywords in `\textbf`. Leading spaces after `\\` are dropped, so indent with `~~` or reflow the line.
 - `hl` inside the box inherits the monospace font, so the same style marks a span in the question and the token it becomes in the code.
-- `caplab` is a small-caps arrow label in a colour: `node[caplab, right]` (blue) or `node[caplab=addc, above]`.
+- `caplab` is an italic bold arrow label, like `cf verb` in the pipeline figures: `node[caplab, right]` (charcoal) or, rarely, `node[caplab=addc, above]`.
 
 ## Class boxes and edges
 
@@ -204,14 +211,14 @@ The badge sits at the point where the system has to decide or compute something 
 ## Free remarks
 
 ```latex
-\node[note, anchor=west] at ($(fq.east)+(0.2cm,0)$) {same key? no link declared};   % orange text, no box
+\node[note, anchor=west] at ($(fq.east)+(0.2cm,0)$) {same key};   % italic bold, no box
 ```
 
-Use `note` only when a pill does not fit (inside a tight gap). In a row of cards the pills are preferred because they line up.
+Use `note` sparingly, for a two- or three-word label beside an element that an arrow label cannot carry. It is not a place for a conclusion; that goes into the caption.
 
 ## Icons
 
-Title bars and group labels use `\faIcon{name}` from fontawesome5. Names that have worked: `database`, `sitemap`, `cubes`, `project-diagram`, `network-wired`, `calculator`, `book-open`, `book`, `bug`, `code`, `code-branch`, `vial`, `check`, `layer-group`, `eye-slash`, `key`, `file-alt`, `comment-dots`, `sign-in-alt`, `sign-out-alt`, `link`, `ruler-horizontal`, `table`, `search`, `random`, `magic`, `sun`, `star`, `globe`, `robot`, `brain`, `bolt`, `cloud`, `leaf`. Some of these have no `\faXxx` macro, so always use the `\faIcon{...}` form. To check a name: `grep -c "{name}" "$(kpsewhich fontawesome5-mapping.def)"`.
+Stage boxes use `\nodeicon{colour}{name}`, chips and group labels `\smallicon{colour}{name}`, both built on `\faIcon{name}` from fontawesome5. Names that have worked: `database`, `sitemap`, `cubes`, `project-diagram`, `network-wired`, `calculator`, `book-open`, `book`, `bug`, `code`, `code-branch`, `vial`, `check`, `layer-group`, `eye-slash`, `key`, `file-alt`, `comment-dots`, `sign-in-alt`, `sign-out-alt`, `link`, `ruler-horizontal`, `table`, `search`, `random`, `magic`, `sun`, `star`, `globe`, `robot`, `brain`, `bolt`, `cloud`, `leaf`. Some of these have no `\faXxx` macro, so always use the `\faIcon{...}` form. To check a name: `grep -c "{name}" "$(kpsewhich fontawesome5-mapping.def)"`.
 
 ## Benchmark bar panels
 

@@ -6,10 +6,16 @@
 % The border is left/bottom/right/top. Top room (7pt) accommodates floating dark stage pills perched on card
 % borders; bottom and right accommodate crisp hard-offset shadows.
 %
+% One visual language for every card and stage figure (sampled from a clean method figure): light grey rounded
+% containers with a dark pill title on the top border; inner nodes with a charcoal outline, a pastel fill that
+% carries the meaning, bold or monospace charcoal text and a small coloured icon; charcoal Stealth arrows;
+% italic bold edge labels; one row of swatches under the figure as the legend. No notes under or inside the
+% bottom of a card (footer bands and pills are off by default; the caption carries the contrast).
+%
 % Everything here is a style or a macro. The figure file only places elements.
 % See SKILL.md and references/elements.md of the tikz-paper-figure skill for how the pieces are meant to be used.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{cardfig}[2026/11/27 v2.0 crisp pill-header card and stage-pipeline TikZ figures]
+\ProvidesPackage{cardfig}[2026/11/27 v2.1 crisp pill-header card and stage-pipeline TikZ figures]
 \RequirePackage[default]{sourcesanspro}
 \RequirePackage[scaled=0.92]{inconsolata}
 \RequirePackage{fontawesome5}
@@ -39,16 +45,18 @@
 \definecolor{cfAiBot}{HTML}{2463EB}
 \definecolor{cfAiMini}{HTML}{7AD3FF}
 
-% Legacy semantic tokens kept for teaser cards, tables, chips and highlights:
+% Semantic tokens for teaser cards, tables, chips and highlights. The accents (kept, addc, dbA, dbB) are the
+% same hues as plotfig.sty and colour icons, table names and the question badge; the fills are the pastel
+% fills of the 3-role palette above, always paired with a charcoal outline.
 \definecolor{hdr}{HTML}{262A30}         % dark charcoal title pills and stage arrows
 \definecolor{kept}{HTML}{2B6CB0}        % blue: the target side; what is kept, accepted or extracted
-\definecolor{keptfill}{HTML}{EBF4FF}
+\definecolor{keptfill}{HTML}{E3E8FB}    % = cfRuleFill
 \definecolor{addc}{HTML}{DD6B20}        % orange: the difficulty, what the input leaves open, what a step adds
-\definecolor{addfill}{HTML}{FFF1E4}
+\definecolor{addfill}{HTML}{FCE2D6}     % = cfLlmFill
 \definecolor{dbA}{HTML}{2C7A7B}         % teal: source A (or the only source)
-\definecolor{dbAfill}{HTML}{E6FFFA}
+\definecolor{dbAfill}{HTML}{D9F2E6}     % = cfDataFill
 \definecolor{dbB}{HTML}{6B46C1}         % violet: source B, or a second kind of input
-\definecolor{dbBfill}{HTML}{F3EBFF}
+\definecolor{dbBfill}{HTML}{EEE5F8}
 \definecolor{ink}{HTML}{1F2329}         % body text
 
 % ---------------------------------------------------------------------------
@@ -59,7 +67,7 @@
 \newlength{\cardh}\setlength{\cardh}{4.45cm}      % card height
 \newlength{\cardgap}\setlength{\cardgap}{0.35cm}  % gap between cards (0.95cm when a stage arrow sits in it)
 \newlength{\cardhh}\setlength{\cardhh}{0.52cm}    % top clearance below the floating title pill
-\newlength{\cardfh}\setlength{\cardfh}{0.5cm}     % footer band height (0pt removes the band)
+\newlength{\cardfh}\setlength{\cardfh}{0pt}       % footer band height; 0pt (default) draws no band
 
 % ---------------------------------------------------------------------------
 % Layers. Shadows of inner elements are drawn on their own layer, above the card fill (background)
@@ -74,7 +82,7 @@
 \tikzset{
   every picture/.append style={text=ink},
   % Crisp hard-offset shadows (never muddy blur shadows)
-  sh/.style={drop shadow={shadow xshift=0.7pt, shadow yshift=-0.7pt, fill=black, opacity=0.16}},
+  sh/.style={drop shadow={shadow xshift=0.9pt, shadow yshift=-1.0pt, fill=black, opacity=0.11}},
   cf shadow/.style={drop shadow={shadow xshift=1.3pt, shadow yshift=-1.4pt, fill=black, opacity=0.12}},
   cf shadow sm/.style={drop shadow={shadow xshift=0.9pt, shadow yshift=-1.0pt, fill=black, opacity=0.10}},
   % Stage / method container card + compact floating dark title pill (replaces full-width gradient banners)
@@ -103,75 +111,81 @@
   badge/.style={circle, fill=white, text=cfPillDark, font=\fontsize{6.8}{6.8}\selectfont\bfseries, inner sep=0pt, minimum size=0.30cm},
   phead/.style={stage pill, anchor=west},
   hicon/.style={font=\fontsize{8.5}{8.5}\selectfont, text=cfMuted, opacity=0.72, anchor=north east, inner sep=0pt},
-  % footer band text and the orange pill note above it
+  % legacy: footer band text and the orange pill note above it (not used by default; see \cardfoot)
   footer/.style={font=\fontsize{6.3}{7.5}\selectfont, text=black!60, inner sep=0pt},
   pill/.style={fill=addfill, draw=addc!70, line width=0.5pt, rounded corners=5pt, text=addc, font=\fontsize{6.5}{7.5}\selectfont,
                inner xsep=6pt, inner ysep=2.2pt, sh},
   % small labels
-  grp/.style={font=\fontsize{6}{6}\selectfont\scshape, text=black!55, inner sep=0pt},      % group label, e.g. SOURCES
-  note/.style={font=\fontsize{6.5}{7.5}\selectfont, text=addc, inner sep=0pt, align=center}, % free orange remark
-  lab/.style={font=\fontsize{6.5}{7.5}\selectfont\ttfamily, text=black!80, inner sep=1.5pt}, % edge label
+  glab/.style={font=\bfseries\fontsize{6.3}{7}\selectfont, text=cfMuted, inner sep=0pt},    % group label in a card, e.g. repository
+  grp/.style={font=\fontsize{6}{6}\selectfont\scshape, text=black!55, inner sep=0pt},      % small-caps label (ontology figures)
+  note/.style={font=\itshape\bfseries\fontsize{6.8}{7.8}\selectfont, text=cfInk, inner sep=0pt, align=center}, % free remark
+  lab/.style={font=\fontsize{6.5}{7.5}\selectfont\ttfamily, text=cfInk, inner sep=1.5pt},   % identifier on an edge
   tname/.style={font=\fontsize{7}{8}\selectfont\ttfamily\bfseries, inner sep=0pt},          % table name (set text=dbA/dbB)
   % tables: a matrix of cells; give every column a text width so rows stay even; \boxshadow[]{name} afterwards
-  cell/.style={draw=black!35, line width=0.5pt, fill=white, font=\fontsize{6.5}{7.5}\selectfont\ttfamily, text=black!75,
+  cell/.style={draw=cfInk!70, line width=0.5pt, fill=white, font=\fontsize{6.5}{7.5}\selectfont\ttfamily, text=cfInk,
                inner xsep=3pt, inner ysep=0pt, minimum height=0.28cm, anchor=center, align=center},
   tbl/.style={matrix of nodes, nodes={cell}, column sep=-0.5pt, row sep=-0.5pt, inner sep=0pt},
-  tblA/.style={tbl, row 1/.style={nodes={fill=dbAfill, text=dbA!80!black}}},
-  tblB/.style={tbl, row 1/.style={nodes={fill=dbBfill, text=dbB!80!black}}},
-  tblK/.style={tbl, row 1/.style={nodes={fill=keptfill, text=kept}}},                    % blue header: a result table on the target side
+  thead/.style={nodes={fill=#1, font=\fontsize{6.5}{7.5}\selectfont\ttfamily\bfseries}},
+  tblA/.style={tbl, row 1/.style={thead=dbAfill}},
+  tblB/.style={tbl, row 1/.style={thead=dbBfill}},
+  tblK/.style={tbl, row 1/.style={thead=keptfill}},                                       % result table on the target side
   hi/.style={draw=addc, line width=0.8pt, fill=addfill},                                  % highlighted cell: |[hi]| value
-  tnote/.style={font=\fontsize{6}{7}\selectfont, text=black!60, inner sep=0pt, anchor=north west},   % table footnote under a table
-  % code block (SQL, a patch, a query): blue border, lines separated by \\, keywords in \textbf
-  code/.style={draw=kept, line width=0.6pt, fill=white, rounded corners=2.5pt, font=\fontsize{6.5}{8}\selectfont\ttfamily, text=black!80,
+  tnote/.style={font=\fontsize{6}{7}\selectfont, text=cfMuted, inner sep=0pt, anchor=north west},   % table footnote under a table
+  % code block (SQL, a patch, a query): charcoal outline, lines separated by \\, keywords in \textbf
+  code/.style={draw=cfInk, line width=0.6pt, fill=white, rounded corners=3pt, font=\fontsize{6.5}{8}\selectfont\ttfamily, text=cfInk,
                align=left, inner xsep=5pt, inner ysep=4pt, sh},
-  % chips: rounded tags for source-side names (colA/colB) and target-side names (prop)
-  chip/.style={line width=0.6pt, rounded corners=2.5pt, font=\fontsize{7}{8}\selectfont\ttfamily, inner xsep=4pt, inner ysep=2.5pt, sh},
-  colA/.style={chip, draw=dbA, fill=dbAfill, text=dbA!80!black},
-  colB/.style={chip, draw=dbB, fill=dbBfill, text=dbB!80!black},
-  prop/.style={chip, draw=kept, fill=keptfill, text=kept},
-  % the orange question badge and the orange connectors
-  qb/.style={circle, fill=addc, text=white, font=\fontsize{7}{7}\selectfont\bfseries, inner sep=0pt, minimum size=0.32cm, sh},
-  arr/.style={-{Latex[length=1.6mm,width=1.3mm]}, draw=addc, line width=0.8pt},
-  wire/.style={draw=addc, line width=0.8pt},
-  fed/.style={draw=addc, line width=0.8pt, dash pattern=on 2.2pt off 1.6pt, rounded corners=3pt},
+  % chips: rounded tags with a charcoal outline; the pastel fill says which side a name belongs to
+  chip/.style={draw=cfInk, line width=0.6pt, rounded corners=3pt, font=\fontsize{7}{8}\selectfont\ttfamily, text=cfInk,
+               inner xsep=4pt, inner ysep=2.5pt, sh},
+  colA/.style={chip, fill=dbAfill},
+  colB/.style={chip, fill=dbBfill},
+  prop/.style={chip, fill=keptfill},
+  % the orange question badge and the connectors (charcoal, as in the stage figures)
+  qb/.style={circle, fill=addc, draw=cfInk, line width=0.5pt, text=white, font=\fontsize{7}{7}\selectfont\bfseries,
+             inner sep=0pt, minimum size=0.34cm, sh},
+  arr/.style={draw=cfInk, line width=0.75pt, -{Stealth[length=1.7mm, width=1.3mm]}},
+  wire/.style={draw=cfInk, line width=0.75pt},
+  fed/.style={draw=cfMuted, line width=0.75pt, densely dashed, rounded corners=2.4pt},
   % document page (use \docpage) and highlighted phrase inside it (\tikzmarknode[hl]{m1}{...})
-  doc/.style={draw=black!45, line width=0.5pt, fill=white, font=\fontsize{6.5}{8}\selectfont, text=black!75, align=left, inner sep=5pt,
+  doc/.style={draw=cfInk, line width=0.6pt, fill=white, font=\fontsize{6.5}{8}\selectfont, text=cfInk, align=left, inner sep=5pt,
               execute at begin node={\hyphenpenalty=10000\relax}},
-  doclab/.style={font=\fontsize{6}{6}\selectfont\bfseries, text=black!50, inner sep=0pt, anchor=north west},
-  hl/.style={fill=addfill, draw=addc!70, line width=0.4pt, rounded corners=1.5pt, inner xsep=1.5pt, inner ysep=0.6pt, text=addc},
+  doclab/.style={font=\fontsize{6}{6}\selectfont\bfseries, text=cfMuted, inner sep=0pt, anchor=north west},
+  hl/.style={fill=addfill, draw=addc, line width=0.45pt, rounded corners=1.5pt, inner xsep=1.5pt, inner ysep=0.6pt, text=cfInk},
   % class boxes (UML-like): two parts, name above properties; box1 has the name only
-  box/.style={rectangle split, rectangle split parts=2, rectangle split draw splits=false, line width=0.6pt, rounded corners=2.5pt,
+  box/.style={rectangle split, rectangle split parts=2, rectangle split draw splits=false, line width=0.6pt, rounded corners=3pt,
               font=\fontsize{6.5}{7.5}\selectfont\ttfamily, inner xsep=4pt, inner ysep=2.5pt, align=left},
-  box1/.style={line width=0.6pt, rounded corners=2.5pt, font=\fontsize{6.5}{7.5}\selectfont\ttfamily, inner xsep=4pt, inner ysep=3pt},
-  cls/.style={box, draw=kept, rectangle split part fill={keptfill,white}, text=black!80},
-  cls1/.style={box1, draw=kept, fill=keptfill, text=black!80},
+  box1/.style={line width=0.6pt, rounded corners=3pt, font=\fontsize{6.5}{7.5}\selectfont\ttfamily, inner xsep=4pt, inner ysep=3pt},
+  cls/.style={box, draw=cfInk, rectangle split part fill={keptfill,white}, text=cfInk},
+  cls1/.style={box1, draw=cfInk, fill=keptfill, text=cfInk},
   faint/.style={draw=black!35, text=black!50},
   faintcls/.style={box, faint, rectangle split part fill={black!7,white}},
   faintcls1/.style={box1, faint, fill=black!7},
   added/.style={draw=addc, dash pattern=on 2.2pt off 1.4pt},
-  addedcls/.style={box, added, rectangle split part fill={addfill,white}, text=black!80},
-  addedcls1/.style={box1, added, fill=addfill, text=black!80},
+  addedcls/.style={box, added, rectangle split part fill={addfill,white}, text=cfInk},
+  addedcls1/.style={box1, added, fill=addfill, text=cfInk},
   % edges between boxes
-  sub/.style={-{Triangle[open,length=1.8mm,width=1.5mm]}, draw=kept, line width=0.6pt},   % subclass (open triangle)
-  obj/.style={-{Latex[length=1.5mm,width=1.2mm]}, draw=kept, line width=0.6pt},           % relation between classes
-  fk/.style={-{Latex[length=1.3mm,width=1.1mm]}, draw=black!55, line width=0.6pt},        % foreign key between tables
-  pop/.style={-{Latex[length=1.5mm,width=1.2mm]}, draw=kept, densely dotted, line width=0.7pt, shorten >=1pt}, % derived from (table -> class)
-  % stage arrow between cards and its small-caps label
-  stage/.style={-{Latex[length=2.2mm,width=1.8mm]}, line width=1pt, draw=hdr},
-  stagelab/.style={font=\fontsize{6.5}{7}\selectfont\scshape, text=hdr, above=1pt, inner sep=1pt},
-  % small-caps label for an arrow inside a card, colour as argument: node[caplab=kept, right] {execute}
-  caplab/.style={font=\fontsize{6.5}{7}\selectfont\scshape, text=#1, inner sep=1.5pt},
-  caplab/.default=kept,
-  % legend pieces
-  swatch/.style={minimum width=0.36cm, minimum height=0.22cm, inner sep=0pt, rounded corners=1.5pt, line width=0.6pt, sh},
-  legtext/.style={font=\fontsize{7}{8}\selectfont, anchor=west, inner sep=2pt},
+  sub/.style={-{Triangle[open,length=1.8mm,width=1.5mm]}, draw=cfInk, line width=0.6pt},  % subclass (open triangle)
+  obj/.style={-{Stealth[length=1.6mm,width=1.25mm]}, draw=cfInk, line width=0.7pt},       % relation, or a step inside a card
+  fk/.style={-{Stealth[length=1.4mm,width=1.1mm]}, draw=cfMuted, line width=0.6pt},       % foreign key between tables
+  pop/.style={-{Stealth[length=1.5mm,width=1.2mm]}, draw=cfMuted, densely dotted, line width=0.75pt, shorten >=1pt}, % derived from
+  % stage arrow between cards and its italic label (the pipeline figures' cf verb)
+  stage/.style={cf arrow bold},
+  stagelab/.style={cf verb, above=1pt},
+  % italic bold label for an arrow inside a card; the optional colour defaults to charcoal: node[caplab, right] {execute}
+  caplab/.style={font=\itshape\bfseries\fontsize{6.8}{7.8}\selectfont, text=#1, inner sep=1.5pt},
+  caplab/.default=cfInk,
+  % legend pieces: one row of outlined swatches under the figure
+  swatch/.style={draw=cfInk, line width=0.65pt, minimum width=3.8mm, minimum height=2.5mm, inner sep=0pt, rounded corners=1.2pt},
+  cf legend/.style={font=\fontsize{7.6}{8.6}\selectfont, text=cfInk, inner sep=0pt},          % \cardlegend, pipeline legends
+  legtext/.style={font=\fontsize{7}{8}\selectfont, anchor=west, inner sep=2pt},             % free legend node (ontology figures)
 }
 
 % ---------------------------------------------------------------------------
 % Cards & Stage Containers
 % ---------------------------------------------------------------------------
 % \cardpanels{n}: n equal cards named P1..Pn from left to right, each with a crisp charcoal outline,
-% calm off-white surface, hard-offset shadow, and optional subtle footer band (no gradient header bars).
+% calm off-white surface and hard-offset shadow (no gradient header bars). A footer band is drawn only when
+% \cardfh is set above 0pt, which the default style does not do.
 \newcommand{\cardpanels}[1]{%
   \begin{scope}[on background layer]
     \node[panel] at (0,0) (P1) {};
@@ -193,9 +207,9 @@
   \end{scope}}
 % \cardhead{P1}{Title}                 floating dark charcoal title pill perched on the top border
 % \cardheadn{P1}{1}{Title}             floating pill with a compact numbered badge + title
-% \cardicon{P1}{network-wired}         subtle muted icon in the top-right inside corner
-% \cardfoot{P1}{text}                  footer band text
-% \cardpill{P1}{text}                  orange pill note just above the footer band, same height in every card
+% \cardicon{P1}{network-wired}         optional muted icon in the top-right inside corner
+% Legacy, off by default: \cardfoot{P1}{text} (footer band text; needs \cardfh > 0pt) and \cardpill{P1}{text}
+% (orange pill at the card bottom). Do not put notes under or at the bottom of a card; the caption says them.
 \newcommand{\cardhead}[2]{\node[phead] at ($(#1.north west)+(0.22cm,0)$) {#2};}
 \newcommand{\cardheadn}[3]{%
   \node[phead, inner xsep=4.5pt] at ($(#1.north west)+(0.22cm,0)$) {%
@@ -209,12 +223,18 @@
   \coordinate (cfb) at ($(#1.south)+(0,\cardfh)$);
   \coordinate (cfmid) at ($(cfa)!0.5!(cfb)$);
   \draw[stage] (#1.east |- cfmid) -- node[stagelab] {#3} (#2.west |- cfmid);}
-% Legend helpers (card style + pipeline 3-role style)
-\newcommand{\legswatch}[1]{\tikz[baseline=-0.8ex]\node[swatch, anchor=center, #1]{};\,}
-\newcommand{\legline}[1]{\tikz[baseline=-0.8ex]\draw[#1] (0,0) -- (0.55cm,0);\,}
+% Legend helpers: one row under the figure. \legswatch{fill=dbAfill} is an outlined swatch (any style keys work),
+% \legline{fk} a short sample of an edge style.
+\newcommand{\legswatch}[1]{\tikz[baseline=-0.12ex]\node[swatch, anchor=south west, #1]{};\,}
+\newcommand{\legline}[1]{\tikz[baseline=-0.6ex]\draw[#1] (0,0) -- (0.55cm,0);\,}
 \newcommand{\legsep}{\hspace{0.4cm}}          % \renewcommand{\legsep}{\hspace{0.3cm}} when the legend runs wide
-\newcommand{\cardlegend}[2]{\node[legtext, anchor=north, inner sep=0pt] at ($(#1.south)+(0,-0.3cm)$) {#2};}
-\newcommand{\cardlegendspan}[3]{\node[legtext, anchor=north, inner sep=0pt] at ($(#1.south west)!0.5!(#2.south east)+(0,-0.3cm)$) {#3};}
+\newcommand{\cardlegend}[2]{\node[cf legend, anchor=north] at ($(#1.south)+(0,-0.32cm)$) {#2};}
+\newcommand{\cardlegendspan}[3]{\node[cf legend, anchor=north] at ($(#1.south west)!0.5!(#2.south east)+(0,-0.32cm)$) {#3};}
+% \nodeicon{colour}{icon}: small coloured fontawesome5 icon at the start of a node label, as in the stage figures
+%   \node[cf box, cf rule] {\nodeicon{cfRuleAcc}{filter}Doc Filtering};  \node[colA] {\nodeicon{dbA}{file-alt}parse.py};
+\newcommand{\nodeicon}[2]{\raisebox{-0.08ex}{{\color{#1}\fontsize{9.0}{9.0}\selectfont\faIcon{#2}}}\hspace{1.4mm}}
+% \smallicon{colour}{icon}: the same at the size of 7pt text, for chips and group labels
+\newcommand{\smallicon}[2]{{\color{#1}\faIcon{#2}}\hspace{0.9mm}}
 % Pipeline legend swatches & native vector twin 4-point AI sparkle badge
 \newcommand{\cfswatch}[1]{%
   \tikz[baseline=-0.12ex]\draw[cfInk, line width=0.65pt, fill=#1, rounded corners=1.2pt] (0,0) rectangle (3.8mm,2.5mm);%
@@ -302,12 +322,12 @@
 % ---------------------------------------------------------------------------
 % \boxshadow[rounded corners=2pt]{name}: rectangle shadow under node <name>; use \boxshadow[]{m} for a matrix (square corners)
 \newcommand{\boxshadow}[2][rounded corners=2.5pt]{\begin{pgfonlayer}{shadow}
-  \path[fill=black, opacity=0.22, #1] ($(#2.south west)+(0.7pt,-0.7pt)$) rectangle ($(#2.north east)+(0.7pt,-0.7pt)$);
+  \path[fill=black, opacity=0.11, #1] ($(#2.south west)+(0.9pt,-1.0pt)$) rectangle ($(#2.north east)+(0.9pt,-1.0pt)$);
 \end{pgfonlayer}}
 % \pageshadow{name}{fold}: shadow of a page whose top-right corner of side <fold> is cut off
 \newcommand{\pageshadow}[2]{\begin{pgfonlayer}{shadow}
-  \path[fill=black, opacity=0.22] ($(#1.south west)+(0.7pt,-0.7pt)$) -- ($(#1.south east)+(0.7pt,-0.7pt)$)
-    -- ($(#1.north east)+(0.7pt,-0.7pt)+(0,-#2)$) -- ($(#1.north east)+(0.7pt,-0.7pt)+(-#2,0)$) -- ($(#1.north west)+(0.7pt,-0.7pt)$) -- cycle;
+  \path[fill=black, opacity=0.11] ($(#1.south west)+(0.9pt,-1.0pt)$) -- ($(#1.south east)+(0.9pt,-1.0pt)$)
+    -- ($(#1.north east)+(0.9pt,-1.0pt)+(0,-#2)$) -- ($(#1.north east)+(0.9pt,-1.0pt)+(-#2,0)$) -- ($(#1.north west)+(0.9pt,-1.0pt)$) -- cycle;
 \end{pgfonlayer}}
 
 % ---------------------------------------------------------------------------
@@ -316,13 +336,13 @@
 % \foldcorner{name}{fold}: paint over the top-right corner of node <name> and draw a folded corner
 \newcommand{\foldcorner}[2]{%
   \fill[white] ($(#1.north east)+(0.4pt,0.4pt)$) -- ++(-#2,0) -- ++(#2,-#2) -- cycle;
-  \fill[black!15] ($(#1.north east)+(-#2,0)$) -- ++(0,-#2) -- ++(#2,0) -- cycle;
-  \draw[black!45, line width=0.5pt] ($(#1.north east)+(-#2,0)$) -- ++(0,-#2) -- ++(#2,0) -- cycle;}
+  \fill[black!12] ($(#1.north east)+(-#2,0)$) -- ++(0,-#2) -- ++(#2,0) -- cycle;
+  \draw[cfInk, line width=0.6pt, line join=round] ($(#1.north east)+(-#2,0)$) -- ++(0,-#2) -- ++(#2,0) -- cycle;}
 % \dbicon[scale]{position}{colour}: database cylinder, 0.3cm x 0.45cm at scale 1, anchored at its bottom-left corner
 \newcommand{\dbicon}[3][1]{%
   \begin{scope}[shift={(#2)}, scale=#1]
     \begin{pgfonlayer}{shadow}
-      \path[fill=black, opacity=0.22, shift={(0.7pt,-0.7pt)}] (0,0.07) arc[start angle=180, end angle=360, x radius=0.15cm, y radius=0.07cm]
+      \path[fill=black, opacity=0.11, shift={(0.9pt,-1.0pt)}] (0,0.07) arc[start angle=180, end angle=360, x radius=0.15cm, y radius=0.07cm]
         -- (0.3,0.38) arc[start angle=0, end angle=180, x radius=0.15cm, y radius=0.07cm] -- cycle;
     \end{pgfonlayer}
     \fill[#3] (0,0.07) arc[start angle=180, end angle=360, x radius=0.15cm, y radius=0.07cm]
@@ -345,7 +365,7 @@
 % \classbox[style][split colour]{name}{position}{Name}{properties}: two-part class box with shadow and a divider line
 %   \classbox[cls, anchor=north west]{bemp}{$(P2.north west)+(0.25cm,-0.95cm)$}{Employee}{\keyic name\\ \nokey unit}
 %   \classbox[faintcls, anchor=north west][black!35]{alog}{...}{Log}{ts\\ message}
-\NewDocumentCommand{\classbox}{O{cls} O{kept} m m m m}{%
+\NewDocumentCommand{\classbox}{O{cls} O{cfInk} m m m m}{%
   \node[#1] at (#4) (#3) {\textbf{#5} \nodepart{two} #6};
   \boxshadow{#3}
   \draw[#2, line width=0.6pt] (#3.text split west) -- (#3.text split east);}

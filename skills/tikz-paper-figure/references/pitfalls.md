@@ -18,11 +18,11 @@ Each of these cost at least one full rebuild cycle the first time.
 
 **Table rows have different widths.** Give every column a `text width` in the matrix options. Header and data rows are measured separately otherwise.
 
-**A footer text nearly touches the card edges.** Footer is 6.3pt; about 45 characters fit in a 4.35cm card, 40 in a 3.95cm card. Shorten the text; do not shrink the font below 6pt.
+**A stage label touches the card edges.** The `\cardstage` label is 7.2pt italic bold, about 0.13cm per character; `generate` needs a gap of about 1.3cm, more than the 0.95cm that fits a bare arrow. Widen `\cardgap` or shorten the verb; do not shrink the font below 6pt.
 
 **Dotted table-to-class arrows pass through the table name.** Start them from the name node (`ben.north`), not from the matrix (`bemp2.north`).
 
-**Cross-card alignment leaves one card half empty.** Place each card's content relative to its own card and accept different y positions across cards. Same-height pills and group labels are what the eye checks.
+**Cross-card alignment leaves one card half empty.** Place each card's content relative to its own card and accept different y positions across cards. Group labels on one line are what the eye checks.
 
 **The legend overhangs the cards and nothing warns.** The width verdict measures the page, and the legend is part of it, so a legend wider than the card row still passes as long as the page fits the text width. Budget it (0.11cm per character at 7pt, 0.46cm per swatch, `\legsep` between items) and, when it runs wide, shorten an item or `\renewcommand{\legsep}{\hspace{0.3cm}}`. For two cards use `\cardlegendspan{P1}{P2}{...}`.
 

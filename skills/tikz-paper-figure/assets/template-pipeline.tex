@@ -1,11 +1,11 @@
 % Stage-pipeline method figure skeleton using crisp charcoal-outlined stage cards, compact floating dark
 % title pills, hard-offset shadows, and strict 3-role semantic encoding (no full-width gradient banners,
 % no blur shadows). Copy next to cardfig.sty, rename, and place your pipeline nodes and arrows.
+% No notes under or at the bottom of a stage card; edge labels (cf verb) and one legend row say everything else.
 % Build:  python <skill>/scripts/build_figure.py <name>.tex
 % Include: \includegraphics{<name>.pdf}  with no width option; design at text width (<= 138mm for 5.5in).
 \documentclass[10pt,tikz,border={1pt 3.5pt 3pt 7pt}]{standalone}
 \usepackage{cardfig}
-\newcommand{\cffa}[2]{\raisebox{-0.08ex}{{\color{#1}\fontsize{9.0}{9.0}\selectfont\faIcon{#2}}}\hspace{1.4mm}}
 \begin{document}
 \begin{tikzpicture}[
   mod/.style={cf box, font=\bfseries\fontsize{7.8}{8.8}\selectfont},
@@ -14,16 +14,16 @@
 
   % ---- 1. Place nodes (mint pills = Data/System, blue boxes = Rule-based, peach boxes + sparkle = LLM) ----
   \node[dpill, minimum width=25mm, minimum height=11mm] (inp) at (14mm, 14mm)
-    {\cffa{cfDataAcc}{database}\begin{tabular}[c]{@{}l@{}}Input\\Data\end{tabular}};
+    {\nodeicon{cfDataAcc}{database}\begin{tabular}[c]{@{}l@{}}Input\\Data\end{tabular}};
 
   \node[mod, cf rule, minimum width=27mm, minimum height=11mm] (op1) at (49mm, 14mm)
-    {\cffa{cfRuleAcc}{filter}\begin{tabular}[c]{@{}l@{}}Rule-Based\\Step\end{tabular}};
+    {\nodeicon{cfRuleAcc}{filter}\begin{tabular}[c]{@{}l@{}}Rule-Based\\Step\end{tabular}};
 
   \node[mod, cf llm, minimum width=27mm, minimum height=11mm] (op2) at (83mm, 14mm)
-    {\cffa{cfLlmAcc}{edit}\begin{tabular}[c]{@{}l@{}}LLM-Guided\\Step\end{tabular}};
+    {\nodeicon{cfLlmAcc}{edit}\begin{tabular}[c]{@{}l@{}}LLM-Guided\\Step\end{tabular}};
 
   \node[dpill, minimum width=25mm, minimum height=11mm] (out) at (116mm, 14mm)
-    {\cffa{cfDataAcc}{globe}\begin{tabular}[c]{@{}l@{}}Deployed\\Output\end{tabular}};
+    {\nodeicon{cfDataAcc}{globe}\begin{tabular}[c]{@{}l@{}}Deployed\\Output\end{tabular}};
 
   % ---- 2. Fit stage cards on the background layer and perch compact dark pills on their top borders ----
   \coordinate (r_top) at (0, 22mm);

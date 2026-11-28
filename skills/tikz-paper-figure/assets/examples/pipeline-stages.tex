@@ -7,7 +7,6 @@
 % Build:  python <skill>/scripts/build_figure.py pipeline-stages.tex
 \documentclass[10pt,tikz,border={2pt 3.5pt 3.5pt 7pt}]{standalone}
 \usepackage{cardfig}
-\newcommand{\cffa}[2]{\raisebox{-0.08ex}{{\color{#1}\fontsize{9.0}{9.0}\selectfont\faIcon{#2}}}\hspace{1.4mm}}
 \begin{document}
 \begin{tikzpicture}[
   mod/.style={cf box, font=\bfseries\fontsize{7.6}{8.6}\selectfont},
@@ -16,33 +15,33 @@
 
   % ==================== ROW 1: INPUT, ALIGNMENT, DRAFTING ====================
   \node[dpill, minimum width=26.0mm, minimum height=10.6mm] (docs) at (14.2mm, 31.2mm)
-    {\cffa{cfDataAcc}{file-alt}\begin{tabular}[c]{@{}l@{}}Supporting\\Docs\end{tabular}};
+    {\nodeicon{cfDataAcc}{file-alt}\begin{tabular}[c]{@{}l@{}}Supporting\\Docs\end{tabular}};
   \node[dpill, minimum width=26.0mm, minimum height=13.0mm] (db) at (14.2mm, 12.2mm)
-    {\cffa{cfDataAcc}{database}\begin{tabular}[c]{@{}l@{}}Source\\Database\end{tabular}};
+    {\nodeicon{cfDataAcc}{database}\begin{tabular}[c]{@{}l@{}}Source\\Database\end{tabular}};
 
   \node[mod, cf llm, minimum width=55.6mm, minimum height=8.4mm] (doc_hier) at (63.4mm, 32.4mm)
-    {\cffa{cfLlmAcc}{sitemap}Document Hierarchy Extraction};
+    {\nodeicon{cfLlmAcc}{sitemap}Document Hierarchy Extraction};
   \node[mod, cf rule, anchor=west, minimum width=25.6mm, minimum height=10.2mm, font=\bfseries\fontsize{7.2}{8.2}\selectfont, inner xsep=2.2pt] (chunks) at (35.6mm, 20.4mm)
-    {\cffa{cfRuleAcc}{filter}\begin{tabular}[c]{@{}l@{}}Doc Filtering\\\& Chunking\end{tabular}};
+    {\nodeicon{cfRuleAcc}{filter}\begin{tabular}[c]{@{}l@{}}Doc Filtering\\\& Chunking\end{tabular}};
   \node[mod, cf rule, anchor=west, minimum width=25.6mm, minimum height=10.2mm, font=\bfseries\fontsize{7.2}{8.2}\selectfont, inner xsep=2.2pt] (schema) at (35.6mm, 7.6mm)
-    {\cffa{cfRuleAcc}{table}\begin{tabular}[c]{@{}l@{}}Schema \& Sample\\Extraction\end{tabular}};
+    {\nodeicon{cfRuleAcc}{table}\begin{tabular}[c]{@{}l@{}}Schema \& Sample\\Extraction\end{tabular}};
   \node[mod, cf rule, anchor=east, minimum width=23.6mm, minimum height=11.0mm, font=\bfseries\fontsize{7.4}{8.4}\selectfont, inner xsep=2.4pt] (align) at (91.2mm, 14.0mm)
-    {\cffa{cfRuleAcc}{link}\begin{tabular}[c]{@{}l@{}}Schema--Doc\\Alignment\end{tabular}};
+    {\nodeicon{cfRuleAcc}{link}\begin{tabular}[c]{@{}l@{}}Schema--Doc\\Alignment\end{tabular}};
 
   \node[mod, cf rule, minimum width=26.2mm, minimum height=10.4mm] (assemble) at (113.0mm, 32.4mm)
-    {\cffa{cfRuleAcc}{project-diagram}\begin{tabular}[c]{@{}l@{}}Hierarchy\\Assembly\end{tabular}};
+    {\nodeicon{cfRuleAcc}{project-diagram}\begin{tabular}[c]{@{}l@{}}Hierarchy\\Assembly\end{tabular}};
   \node[mod, cf llm, minimum width=26.2mm, minimum height=10.4mm] (draft) at (113.0mm, 14.0mm)
-    {\cffa{cfLlmAcc}{edit}\begin{tabular}[c]{@{}l@{}}Ontology\\Drafting\end{tabular}};
+    {\nodeicon{cfLlmAcc}{edit}\begin{tabular}[c]{@{}l@{}}Ontology\\Drafting\end{tabular}};
 
   % ==================== ROW 2: GENERATION & DEPLOYMENT (LEFT) | HIERARCHY (RIGHT) ====================
   \node[dpill, minimum width=28.0mm, minimum height=13.0mm] (vkg) at (15.2mm, -21.2mm)
-    {\cffa{cfDataAcc}{globe}\begin{tabular}[c]{@{}l@{}}Deployed\\VKG Engine\end{tabular}};
+    {\nodeicon{cfDataAcc}{globe}\begin{tabular}[c]{@{}l@{}}Deployed\\VKG Engine\end{tabular}};
   \node[mod, cf rule, minimum width=25.6mm, minimum height=12.0mm] (compile) at (54.4mm, -21.2mm)
-    {\cffa{cfRuleAcc}{cogs}\begin{tabular}[c]{@{}l@{}}OWL \& OBDA\\Generation\end{tabular}};
+    {\nodeicon{cfRuleAcc}{cogs}\begin{tabular}[c]{@{}l@{}}OWL \& OBDA\\Generation\end{tabular}};
   \node[mod, cf llm, minimum width=26.4mm, minimum height=12.0mm] (refine) at (86.4mm, -21.2mm)
-    {\cffa{cfLlmAcc}{code-branch}\begin{tabular}[c]{@{}l@{}}LLM Hierarchy\\Merging\end{tabular}};
+    {\nodeicon{cfLlmAcc}{code-branch}\begin{tabular}[c]{@{}l@{}}LLM Hierarchy\\Merging\end{tabular}};
   \node[mod, cf rule, minimum width=25.4mm, minimum height=12.0mm] (cluster) at (114.6mm, -21.2mm)
-    {\cffa{cfRuleAcc}{cubes}\begin{tabular}[c]{@{}l@{}}Agglomerative\\Clustering\end{tabular}};
+    {\nodeicon{cfRuleAcc}{cubes}\begin{tabular}[c]{@{}l@{}}Agglomerative\\Clustering\end{tabular}};
 
   % ==================== STAGE CARDS + COMPACT FLOATING DARK PILLS ====================
   \coordinate (r1_top) at (0, 39.2mm);
