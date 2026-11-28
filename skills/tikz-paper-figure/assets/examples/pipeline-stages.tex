@@ -1,92 +1,109 @@
-% Example 2: a method figure whose cards are the stages of a procedure, read left to right through the
-% labelled stage arrows in the gaps. Textbook data: two tables about employees and their units.
-% Card 1: the source tables, one of them not used (grey). Card 2: the entities extracted from them, with the
-% key of each entity marked and dotted arrows back to the tables. Card 3: what the last stage adds (orange, dashed).
-% The footer bands read as one sentence across the three cards. The legend replaces a colour key in the caption.
+% Example 2: a method / workflow figure using crisp charcoal-outlined stage cards, compact floating dark
+% title pills, hard-offset shadows, and strict 3-role semantic encoding:
+%   - Rounded mint pills (cf pill, cf data): Data / System artifacts
+%   - Rectangular cool-blue boxes (cf box, cf rule): Rule-based / Deterministic operations
+%   - Rectangular warm-peach boxes (cf box, cf llm) + \aisparklebadge: LLM-guided operations
+% Self-contained (zero external images); fits cleanly inside a 5.5in (397.5pt) text width.
 % Build:  python <skill>/scripts/build_figure.py pipeline-stages.tex
-\documentclass[10pt,tikz,border={1pt 3.5pt 3pt 1.5pt}]{standalone}
+\documentclass[10pt,tikz,border={2pt 3.5pt 3.5pt 7pt}]{standalone}
 \usepackage{cardfig}
-\setlength{\cardw}{3.95cm}
-\setlength{\cardh}{4.55cm}
-\setlength{\cardgap}{0.95cm}
+\newcommand{\cffa}[2]{\raisebox{-0.08ex}{{\color{#1}\fontsize{9.0}{9.0}\selectfont\faIcon{#2}}}\hspace{1.4mm}}
 \begin{document}
-\begin{tikzpicture}
-\cardpanels{3}
-\cardhead{P1}{Source tables}  \cardicon{P1}{database}
-\cardhead{P2}{Entities}       \cardicon{P2}{cubes}
-\cardhead{P3}{Model}          \cardicon{P3}{sitemap}
-\cardfoot{P1}{all tables of the source}
-\cardfoot{P2}{those that hold an entity}
-\cardfoot{P3}{plus the classes the merge adds}
-\cardstage{P1}{P2}{extract}
-\cardstage{P2}{P3}{merge}
-% ================= card 1: the tables as found; the log table is not used and stays grey
-\dbicon[0.72]{$(P1.north west)+(0.25cm,-1.2cm)$}{dbA}
-\node[tname, text=dbA, anchor=south west] at ($(P1.north west)+(0.53cm,-1.16cm)$) {emp};
-\matrix[tblA, anchor=north west, column 1/.style={nodes={text width=0.3cm}}, column 2/.style={nodes={text width=0.55cm}}, column 3/.style={nodes={text width=0.45cm}}]
-  at ($(P1.north west)+(0.25cm,-1.24cm)$) (aemp) {
-  id & name & unit \\
-  7 & Ada & 2 \\
-  9 & Bob & 2 \\
-};
-\boxshadow[]{aemp}
-\node[tname, text=dbA, anchor=south east] at ($(P1.north east)+(-0.25cm,-1.16cm)$) (aun) {unit};
-\dbicon[0.72]{$(aun.south west)+(-0.28cm,-0.04cm)$}{dbA}
-\matrix[tblA, anchor=north east, column 1/.style={nodes={text width=0.3cm}}, column 2/.style={nodes={text width=0.55cm}}]
-  at ($(P1.north east)+(-0.25cm,-1.24cm)$) (aunit) {
-  id & name \\
-  2 & R\&D \\
-  3 & Ops \\
-};
-\boxshadow[]{aunit}
-\draw[fk] (aemp-1-3.east) -- (aunit-1-1.west);
-\node[tname, text=black!50, anchor=south west] at ($(P1.north west)+(0.25cm,-2.76cm)$) {log};
-\matrix[tbl, anchor=north west, nodes={cell, faint, fill=black!3}, column 1/.style={nodes={text width=0.55cm}}, column 2/.style={nodes={text width=1.25cm}}]
-  at ($(P1.north west)+(0.25cm,-2.84cm)$) (alog) {
-  ts & message \\
-  09:12 & login ok \\
-};
-\boxshadow[]{alog}
-% ================= card 2: the entities above, the tables they come from below, dotted arrows between them
-\classbox[cls, anchor=north west]{bemp}{$(P2.north west)+(0.25cm,-0.95cm)$}{Employee}{\keyic name\\ \nokey unit}
-\classbox[cls, anchor=north east]{bun}{$(P2.north east)+(-0.25cm,-0.95cm)$}{Unit}{\keyic name}
-\draw[obj] (bemp.east |- bun.text east) -- node[lab, above] {inUnit} (bun.west |- bun.text east);
-\dbicon[0.72]{$(P2.north west)+(0.25cm,-2.66cm)$}{dbA}
-\node[tname, text=dbA, anchor=south west] at ($(P2.north west)+(0.53cm,-2.62cm)$) (ben) {emp};
-\matrix[tblA, anchor=north west, column 1/.style={nodes={text width=0.3cm}}, column 2/.style={nodes={text width=0.55cm}}, column 3/.style={nodes={text width=0.45cm}}]
-  at ($(P2.north west)+(0.25cm,-2.7cm)$) (bemp2) {
-  id & name & unit \\
-  7 & Ada & 2 \\
-  9 & Bob & 2 \\
-};
-\boxshadow[]{bemp2}
-\node[tname, text=dbA, anchor=south east] at ($(P2.north east)+(-0.25cm,-2.62cm)$) (bun2n) {unit};
-\dbicon[0.72]{$(bun2n.south west)+(-0.28cm,-0.04cm)$}{dbA}
-\matrix[tblA, anchor=north east, column 1/.style={nodes={text width=0.3cm}}, column 2/.style={nodes={text width=0.55cm}}]
-  at ($(P2.north east)+(-0.25cm,-2.7cm)$) (bunit) {
-  id & name \\
-  2 & R\&D \\
-  3 & Ops \\
-};
-\boxshadow[]{bunit}
-\draw[fk] (bemp2-1-3.east) -- (bunit-1-1.west);
-\draw[pop] (ben.north) to[bend left=12] (bemp.south);
-\draw[pop] (bun2n.north) to[bend right=12] (bun.south);
-\coordinate (fkmid) at ($(bemp2-1-3.east)!0.5!(bunit-1-1.west)$);
-\coordinate (inmid) at ($(bemp.east |- bun.text east)!0.5!(bun.west |- bun.text east)$);
-\draw[pop] (fkmid) to[bend right=12] (inmid);
-% ================= card 3: the merge adds a superclass and the subclass axiom (orange, dashed)
-\classtag[addedcls1, anchor=north]{cper}{$(P3.north west)+(1.1cm,-1.35cm)$}{Person}
-\classbox[cls, anchor=north west]{cemp}{$(P3.north west)+(0.25cm,-2.3cm)$}{Employee}{\keyic name\\ \nokey unit}
-\classbox[cls, anchor=north east]{cun}{$(P3.north east)+(-0.25cm,-2.3cm)$}{Unit}{\keyic name}
-\draw[sub, added] (cemp.north -| cper.south) -- (cper.south);
-\draw[obj] (cemp.east |- cun.text east) -- node[lab, above] {inUnit} (cun.west |- cun.text east);
-% ================= legend
-\cardlegend{P2}{%
-  \legswatch{draw=kept, fill=keptfill} extracted entity\legsep
-  \legswatch{faint, fill=black!7} not used\legsep
-  \legswatch{added, fill=addfill} added by the merge\legsep
-  \legline{pop} derived from\legsep
-  {\color{kept}\faIcon{key}}\, key}
+\begin{tikzpicture}[
+  mod/.style={cf box, font=\bfseries\fontsize{7.6}{8.6}\selectfont},
+  dpill/.style={cf pill, cf data, font=\bfseries\fontsize{7.8}{8.8}\selectfont}
+]
+
+  % ==================== ROW 1: INPUT, ALIGNMENT, DRAFTING ====================
+  \node[dpill, minimum width=26.0mm, minimum height=10.6mm] (docs) at (14.2mm, 31.2mm)
+    {\cffa{cfDataAcc}{file-alt}\begin{tabular}[c]{@{}l@{}}Supporting\\Docs\end{tabular}};
+  \node[dpill, minimum width=26.0mm, minimum height=13.0mm] (db) at (14.2mm, 12.2mm)
+    {\cffa{cfDataAcc}{database}\begin{tabular}[c]{@{}l@{}}Source\\Database\end{tabular}};
+
+  \node[mod, cf llm, minimum width=55.6mm, minimum height=8.4mm] (doc_hier) at (63.4mm, 32.4mm)
+    {\cffa{cfLlmAcc}{sitemap}Document Hierarchy Extraction};
+  \node[mod, cf rule, anchor=west, minimum width=25.6mm, minimum height=10.2mm, font=\bfseries\fontsize{7.2}{8.2}\selectfont, inner xsep=2.2pt] (chunks) at (35.6mm, 20.4mm)
+    {\cffa{cfRuleAcc}{filter}\begin{tabular}[c]{@{}l@{}}Doc Filtering\\\& Chunking\end{tabular}};
+  \node[mod, cf rule, anchor=west, minimum width=25.6mm, minimum height=10.2mm, font=\bfseries\fontsize{7.2}{8.2}\selectfont, inner xsep=2.2pt] (schema) at (35.6mm, 7.6mm)
+    {\cffa{cfRuleAcc}{table}\begin{tabular}[c]{@{}l@{}}Schema \& Sample\\Extraction\end{tabular}};
+  \node[mod, cf rule, anchor=east, minimum width=23.6mm, minimum height=11.0mm, font=\bfseries\fontsize{7.4}{8.4}\selectfont, inner xsep=2.4pt] (align) at (91.2mm, 14.0mm)
+    {\cffa{cfRuleAcc}{link}\begin{tabular}[c]{@{}l@{}}Schema--Doc\\Alignment\end{tabular}};
+
+  \node[mod, cf rule, minimum width=26.2mm, minimum height=10.4mm] (assemble) at (113.0mm, 32.4mm)
+    {\cffa{cfRuleAcc}{project-diagram}\begin{tabular}[c]{@{}l@{}}Hierarchy\\Assembly\end{tabular}};
+  \node[mod, cf llm, minimum width=26.2mm, minimum height=10.4mm] (draft) at (113.0mm, 14.0mm)
+    {\cffa{cfLlmAcc}{edit}\begin{tabular}[c]{@{}l@{}}Ontology\\Drafting\end{tabular}};
+
+  % ==================== ROW 2: GENERATION & DEPLOYMENT (LEFT) | HIERARCHY (RIGHT) ====================
+  \node[dpill, minimum width=28.0mm, minimum height=13.0mm] (vkg) at (15.2mm, -21.2mm)
+    {\cffa{cfDataAcc}{globe}\begin{tabular}[c]{@{}l@{}}Deployed\\VKG Engine\end{tabular}};
+  \node[mod, cf rule, minimum width=25.6mm, minimum height=12.0mm] (compile) at (54.4mm, -21.2mm)
+    {\cffa{cfRuleAcc}{cogs}\begin{tabular}[c]{@{}l@{}}OWL \& OBDA\\Generation\end{tabular}};
+  \node[mod, cf llm, minimum width=26.4mm, minimum height=12.0mm] (refine) at (86.4mm, -21.2mm)
+    {\cffa{cfLlmAcc}{code-branch}\begin{tabular}[c]{@{}l@{}}LLM Hierarchy\\Merging\end{tabular}};
+  \node[mod, cf rule, minimum width=25.4mm, minimum height=12.0mm] (cluster) at (114.6mm, -21.2mm)
+    {\cffa{cfRuleAcc}{cubes}\begin{tabular}[c]{@{}l@{}}Agglomerative\\Clustering\end{tabular}};
+
+  % ==================== STAGE CARDS + COMPACT FLOATING DARK PILLS ====================
+  \coordinate (r1_top) at (0, 39.2mm);
+  \coordinate (r1_bot) at (0, 0.4mm);
+  \coordinate (r2_top) at (0, -11.8mm);
+  \coordinate (r2_bot) at (0, -29.6mm);
+
+  \begin{scope}[on background layer]
+    \node[stage card, inner xsep=2.2mm, inner ysep=1.5mm, fit=(docs) (db) (docs |- r1_top) (db |- r1_bot)] (card1) {};
+    \node[stage card, inner xsep=2.2mm, inner ysep=1.5mm, fit=(doc_hier) (chunks) (schema) (align) (doc_hier |- r1_top) (schema |- r1_bot)] (card2) {};
+    \node[stage card, inner xsep=2.2mm, inner ysep=1.5mm, fit=(assemble) (draft) (assemble |- r1_top) (draft |- r1_bot)] (card3) {};
+    \node[stage card, inner xsep=2.2mm, inner ysep=1.5mm, fit=(refine) (cluster) (refine |- r2_top) (cluster |- r2_bot)] (card4) {};
+    \node[stage card, inner xsep=2.2mm, inner ysep=1.5mm, fit=(vkg) (compile) (vkg |- r2_top) (compile |- r2_bot)] (card5) {};
+  \end{scope}
+
+  \node[stage pill, anchor=west] (pill1) at ([xshift=2.2mm]card1.north west) {Input};
+  \node[stage pill, anchor=west] (pill2) at ([xshift=2.2mm]card2.north west) {Schema \& Document Alignment};
+  \node[stage pill, anchor=west] (pill3) at ([xshift=2.2mm]card3.north west) {Ontology Drafting};
+  \node[stage pill] (pill4) at (card4.north) {Hierarchy Construction};
+  \node[stage pill, anchor=west, font=\bfseries\fontsize{7.0}{8.0}\selectfont, inner xsep=3.8pt] (pill5) at (9.6mm, -10.3mm) {Mapping Generation \& Deployment};
+
+  % ==================== CONNECTIONS ====================
+  \draw[cf arrow, rounded corners=1.8pt] (docs.east) -- (31.4mm, 31.2mm) |- (doc_hier.west);
+  \draw[cf arrow, rounded corners=1.8pt] (docs.east) -- (31.4mm, 31.2mm) |- (chunks.west);
+  \draw[cf arrow] (db.east |- schema.west) -- (schema.west);
+
+  % Symmetric bracket merge into Schema--Doc Alignment
+  \draw[cfInk, line width=0.92pt, rounded corners=1.8pt]
+    (chunks.east) -| (64.4mm, 14.0mm) |- (schema.east);
+  \draw[cf arrow] (64.4mm, 14.0mm) -- (align.west);
+
+  \draw[cf arrow] (doc_hier.east) -- (assemble.west);
+  \draw[cf arrow] (align.east) -- (draft.west);
+  \draw[cf arrow] (draft.north) -- (assemble.south);
+
+  % Right-margin U-turn for initial hierarchy
+  \draw[cf arrow] (assemble.east) -- (132.4mm, 32.4mm) |- (cluster.east);
+  \node[cf verb, anchor=east, align=right] at (131.2mm, -5.2mm) {initial\\hierarchy};
+
+  % Dashed auxiliary path for validated terms
+  \draw[cf aux arrow] (draft.south) -- (113.0mm, -5.4mm) -| node[pos=0.28, above=0.8pt, cf verb] {validated terms} (compile.north);
+
+  % Direct database link into deployed engine
+  \draw[cf arrow] (7.4mm, 5.7mm) -- (7.4mm, -14.7mm);
+
+  % Row 2 right-to-left execution
+  \draw[cf arrow] (cluster.west) -- (refine.east);
+  \draw[cf arrow] (refine.west) -- (compile.east);
+  \draw[cf arrow bold] (compile.west) -- node[pos=0.48, above=1.4pt, cf verb] {OWL} node[pos=0.48, below=1.4pt, cf verb] {OBDA} (vkg.east);
+
+  % ==================== AI SPARKLE BADGES ON LLM STEPS ====================
+  \aisparklebadge{([xshift=-2.2mm, yshift=0.90mm]doc_hier.north east)}
+  \aisparklebadge{([xshift=-2.2mm, yshift=0.90mm]draft.north east)}
+  \aisparklebadge{([xshift=-2.2mm, yshift=0.90mm]refine.north east)}
+
+  % ==================== COMPACT LEGEND ====================
+  \node[anchor=north, font=\fontsize{7.6}{8.6}\selectfont, text=cfInk] at (66mm, -33.2mm) {%
+    \cfpillswatch{cfDataFill}~Data / System\hspace{5.5mm}%
+    \cfswatch{cfRuleFill}~Rule-based operation\hspace{5.5mm}%
+    \cfswatch{cfLlmFill}\,\aisparkle~LLM-guided operation%
+  };
+
 \end{tikzpicture}
 \end{document}

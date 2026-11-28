@@ -1,36 +1,55 @@
-% cardfig.sty -- card-style TikZ figures for papers, built as standalone documents.
+% cardfig.sty -- crisp card-style and stage-pipeline TikZ figures for papers, built as standalone documents.
 %
 % Usage: copy this file next to the figure sources (e.g. figures/), then
-%   \documentclass[10pt,tikz,border={1pt 3.5pt 3pt 1.5pt}]{standalone}
+%   \documentclass[10pt,tikz,border={2pt 3.5pt 3.5pt 7pt}]{standalone}
 %   \usepackage{cardfig}
-% The border is left/bottom/right/top. Shadows are not part of the bounding box, so bottom and right
-% need room; left+right together must stay <= 4pt or three 4.35cm cards overflow a 5.5in text width.
+% The border is left/bottom/right/top. Top room (7pt) accommodates floating dark stage pills perched on card
+% borders; bottom and right accommodate crisp hard-offset shadows.
 %
 % Everything here is a style or a macro. The figure file only places elements.
 % See SKILL.md and references/elements.md of the tikz-paper-figure skill for how the pieces are meant to be used.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{cardfig}[2026/09/29 v1.1 card-style TikZ figures]
+\ProvidesPackage{cardfig}[2026/11/27 v2.0 crisp pill-header card and stage-pipeline TikZ figures]
 \RequirePackage[default]{sourcesanspro}
 \RequirePackage[scaled=0.92]{inconsolata}
 \RequirePackage{fontawesome5}
 \RequirePackage{amsmath,amssymb}
 \RequirePackage{xcolor}
 \RequirePackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc,matrix,shadows,shadows.blur,backgrounds,shapes.multipart,tikzmark}
+\usetikzlibrary{arrows.meta,positioning,calc,matrix,fit,shadows,backgrounds,shapes.multipart,tikzmark}
 
 % ---------------------------------------------------------------------------
 % Palette. The colours carry meaning; keep the meaning when reusing them.
 % ---------------------------------------------------------------------------
-\definecolor{hdr}{HTML}{2D3748}      % title bar of a card, stage arrows
-\definecolor{kept}{HTML}{2B6CB0}     % blue: the target side; what is kept, accepted or extracted
+\definecolor{cfInk}{HTML}{1F2329}       % crisp charcoal-black for borders, text, arrows
+\definecolor{cfMuted}{HTML}{555E6B}     % secondary labels, dashed auxiliary arrows
+\definecolor{cfCardBg}{HTML}{F7F8FA}    % calm off-white outer stage/card surface
+\definecolor{cfPillDark}{HTML}{262A30}  % sleek compact floating stage/card title pill
+% Strict 3-role semantic fills for method/pipeline stage diagrams (paired with cfInk outlines):
+\definecolor{cfDataFill}{HTML}{D9F2E6}  % mint: Data / System artifacts (rounded pills)
+\definecolor{cfDataAcc}{HTML}{2FA37E}   % mint accent
+\definecolor{cfRuleFill}{HTML}{E3E8FB}  % cool indigo-blue: Rule-based / Deterministic operations (rectangles)
+\definecolor{cfRuleAcc}{HTML}{5968C4}   % indigo accent
+\definecolor{cfLlmFill}{HTML}{FCE2D6}   % warm coral-peach: LLM-guided / Learned operations (rectangles + sparkle)
+\definecolor{cfLlmAcc}{HTML}{DF6E38}    % warm coral accent
+\definecolor{cfDocFill}{HTML}{FFF2C2}   % warm gold: optional callout/highlight chip
+\definecolor{cfWarnFill}{HTML}{FDE4E1}  % soft coral-pink: optional warning/review highlight
+% AI sparkle badge palette (sky-to-cobalt concave 4-point star):
+\definecolor{cfAiTop}{HTML}{56C2FF}
+\definecolor{cfAiBot}{HTML}{2463EB}
+\definecolor{cfAiMini}{HTML}{7AD3FF}
+
+% Legacy semantic tokens kept for teaser cards, tables, chips and highlights:
+\definecolor{hdr}{HTML}{262A30}         % dark charcoal title pills and stage arrows
+\definecolor{kept}{HTML}{2B6CB0}        % blue: the target side; what is kept, accepted or extracted
 \definecolor{keptfill}{HTML}{EBF4FF}
-\definecolor{addc}{HTML}{DD6B20}     % orange: the difficulty, what the input leaves open, what a step adds
+\definecolor{addc}{HTML}{DD6B20}        % orange: the difficulty, what the input leaves open, what a step adds
 \definecolor{addfill}{HTML}{FFF1E4}
-\definecolor{dbA}{HTML}{2C7A7B}      % teal: source A (or the only source)
+\definecolor{dbA}{HTML}{2C7A7B}         % teal: source A (or the only source)
 \definecolor{dbAfill}{HTML}{E6FFFA}
-\definecolor{dbB}{HTML}{6B46C1}      % violet: source B, or a second kind of input
+\definecolor{dbB}{HTML}{6B46C1}         % violet: source B, or a second kind of input
 \definecolor{dbBfill}{HTML}{F3EBFF}
-\definecolor{ink}{HTML}{1A202C}      % body text
+\definecolor{ink}{HTML}{1F2329}         % body text
 
 % ---------------------------------------------------------------------------
 % Card geometry. Override with \setlength before \cardpanels.
@@ -39,7 +58,7 @@
 \newlength{\cardw}\setlength{\cardw}{4.35cm}      % card width
 \newlength{\cardh}\setlength{\cardh}{4.45cm}      % card height
 \newlength{\cardgap}\setlength{\cardgap}{0.35cm}  % gap between cards (0.95cm when a stage arrow sits in it)
-\newlength{\cardhh}\setlength{\cardhh}{0.6cm}     % title bar height
+\newlength{\cardhh}\setlength{\cardhh}{0.52cm}    % top clearance below the floating title pill
 \newlength{\cardfh}\setlength{\cardfh}{0.5cm}     % footer band height (0pt removes the band)
 
 % ---------------------------------------------------------------------------
@@ -54,15 +73,36 @@
 % ---------------------------------------------------------------------------
 \tikzset{
   every picture/.append style={text=ink},
-  % one shadow for every inner element: 0.7pt offset, 22% black
-  sh/.style={drop shadow={shadow xshift=0.7pt, shadow yshift=-0.7pt, fill=black, opacity=0.22}},
-  % the card: white, rounded, soft blurred shadow
-  panel/.style={fill=white, rounded corners=5pt, minimum width=\cardw, minimum height=\cardh, anchor=north west, inner sep=0pt,
-                blur shadow={shadow blur steps=10, shadow blur radius=2.6pt, shadow xshift=0.6pt, shadow yshift=-1.4pt, shadow opacity=45}},
-  % title bar contents
-  badge/.style={circle, fill=white, text=hdr, font=\fontsize{7}{7}\selectfont\bfseries, inner sep=0pt, minimum size=0.32cm},
-  phead/.style={font=\fontsize{8.5}{9}\selectfont\bfseries, text=white, anchor=west, inner sep=0pt},
-  hicon/.style={font=\fontsize{9}{9}\selectfont, text=white, opacity=0.5, anchor=east, inner sep=0pt},
+  % Crisp hard-offset shadows (never muddy blur shadows)
+  sh/.style={drop shadow={shadow xshift=0.7pt, shadow yshift=-0.7pt, fill=black, opacity=0.16}},
+  cf shadow/.style={drop shadow={shadow xshift=1.3pt, shadow yshift=-1.4pt, fill=black, opacity=0.12}},
+  cf shadow sm/.style={drop shadow={shadow xshift=0.9pt, shadow yshift=-1.0pt, fill=black, opacity=0.10}},
+  % Stage / method container card + compact floating dark title pill (replaces full-width gradient banners)
+  stage card/.style={draw=cfInk, line width=0.72pt, fill=cfCardBg, rounded corners=4.8pt, cf shadow},
+  stage pill/.style={fill=cfPillDark, text=white, font=\bfseries\fontsize{8.0}{9.0}\selectfont,
+                     rounded corners=5.5pt, inner xsep=5.6pt, inner ysep=2.0pt, align=center},
+  % Fixed-size card panel (uses the same crisp charcoal-outlined surface and hard-offset shadow)
+  panel/.style={fill=cfCardBg, rounded corners=4.8pt, minimum width=\cardw, minimum height=\cardh,
+                anchor=north west, inner sep=0pt, cf shadow},
+  % 3-role semantic nodes for method/pipeline diagrams
+  cf box/.style={draw=cfInk, line width=0.72pt, fill=white, rounded corners=3.2pt,
+                 font=\bfseries\fontsize{8.2}{9.2}\selectfont, text=cfInk, align=center,
+                 inner xsep=4.2pt, inner ysep=2.8pt, cf shadow sm},
+  cf pill/.style={cf box, rounded corners=7.5pt},
+  cf data/.style={fill=cfDataFill},
+  cf rule/.style={fill=cfRuleFill},
+  cf llm/.style={fill=cfLlmFill},
+  cf doc/.style={fill=cfDocFill},
+  cf warn/.style={fill=cfWarnFill},
+  % Crisp connectors for method/pipeline diagrams
+  cf arrow/.style={draw=cfInk, line width=0.92pt, -{Stealth[length=2.0mm, width=1.5mm]}, rounded corners=2.4pt},
+  cf arrow bold/.style={draw=cfInk, line width=1.1pt, -{Stealth[length=2.15mm, width=1.65mm]}, rounded corners=2.4pt},
+  cf aux arrow/.style={draw=cfMuted, line width=0.82pt, densely dashed, -{Stealth[length=1.9mm, width=1.45mm]}, rounded corners=2.4pt},
+  cf verb/.style={font=\itshape\bfseries\fontsize{7.2}{8.2}\selectfont, text=cfInk, inner sep=1.5pt},
+  % title pill contents (for \cardhead / \cardheadn / \cardicon)
+  badge/.style={circle, fill=white, text=cfPillDark, font=\fontsize{6.8}{6.8}\selectfont\bfseries, inner sep=0pt, minimum size=0.30cm},
+  phead/.style={stage pill, anchor=west},
+  hicon/.style={font=\fontsize{8.5}{8.5}\selectfont, text=cfMuted, opacity=0.72, anchor=north east, inner sep=0pt},
   % footer band text and the orange pill note above it
   footer/.style={font=\fontsize{6.3}{7.5}\selectfont, text=black!60, inner sep=0pt},
   pill/.style={fill=addfill, draw=addc!70, line width=0.5pt, rounded corners=5pt, text=addc, font=\fontsize{6.5}{7.5}\selectfont,
@@ -128,10 +168,10 @@
 }
 
 % ---------------------------------------------------------------------------
-% Cards
+% Cards & Stage Containers
 % ---------------------------------------------------------------------------
-% \cardpanels{n}: n equal cards named P1..Pn from left to right, each with a gradient title bar,
-% a footer band (unless \cardfh is 0pt) and a border drawn last so it sits above both bands.
+% \cardpanels{n}: n equal cards named P1..Pn from left to right, each with a crisp charcoal outline,
+% calm off-white surface, hard-offset shadow, and optional subtle footer band (no gradient header bars).
 \newcommand{\cardpanels}[1]{%
   \begin{scope}[on background layer]
     \node[panel] at (0,0) (P1) {};
@@ -142,26 +182,25 @@
     \fi
     \foreach \i in {1,...,#1} {
       \begin{scope}
-        \clip[rounded corners=5pt] (P\i.south west) rectangle (P\i.north east);
-        \shade[top color=hdr!82!white, bottom color=hdr] (P\i.north west) rectangle ($(P\i.north east)+(0,-\cardhh)$);
+        \clip[rounded corners=4.8pt] (P\i.south west) rectangle (P\i.north east);
         \ifdim\cardfh>0pt
-          \fill[black!5] (P\i.south west) rectangle ($(P\i.south east)+(0,\cardfh)$);
-          \draw[black!12, line width=0.5pt] ($(P\i.south west)+(0,\cardfh)$) -- ($(P\i.south east)+(0,\cardfh)$);
+          \fill[white] (P\i.south west) rectangle ($(P\i.south east)+(0,\cardfh)$);
+          \draw[cfInk!20, line width=0.5pt] ($(P\i.south west)+(0,\cardfh)$) -- ($(P\i.south east)+(0,\cardfh)$);
         \fi
       \end{scope}
-      \draw[black!30, line width=0.6pt, rounded corners=5pt] (P\i.south west) rectangle (P\i.north east);
+      \draw[cfInk, line width=0.72pt, rounded corners=4.8pt] (P\i.south west) rectangle (P\i.north east);
     }
   \end{scope}}
-% \cardhead{P1}{Title}                 title only
-% \cardheadn{P1}{1}{Title}             numbered badge + title (numbers match an enumeration in the text)
-% \cardicon{P1}{network-wired}         faint white icon at the right end of the title bar
+% \cardhead{P1}{Title}                 floating dark charcoal title pill perched on the top border
+% \cardheadn{P1}{1}{Title}             floating pill with a compact numbered badge + title
+% \cardicon{P1}{network-wired}         subtle muted icon in the top-right inside corner
 % \cardfoot{P1}{text}                  footer band text
 % \cardpill{P1}{text}                  orange pill note just above the footer band, same height in every card
-\newcommand{\cardhead}[2]{\node[phead] at ($(#1.north west)+(0.3cm,-0.5\cardhh)$) {#2};}
+\newcommand{\cardhead}[2]{\node[phead] at ($(#1.north west)+(0.22cm,0)$) {#2};}
 \newcommand{\cardheadn}[3]{%
-  \node[badge] at ($(#1.north west)+(0.36cm,-0.5\cardhh)$) {#2};
-  \node[phead] at ($(#1.north west)+(0.66cm,-0.5\cardhh)$) {#3};}
-\newcommand{\cardicon}[2]{\node[hicon] at ($(#1.north east)+(-0.3cm,-0.5\cardhh)$) {\faIcon{#2}};}
+  \node[phead, inner xsep=4.5pt] at ($(#1.north west)+(0.22cm,0)$) {%
+    \tikz[baseline=-0.65ex]\node[badge, anchor=center]{#2};\hspace{3.5pt}#3};}
+\newcommand{\cardicon}[2]{\node[hicon] at ($(#1.north east)+(-0.24cm,-0.32cm)$) {\faIcon{#2}};}
 \newcommand{\cardfoot}[2]{\node[footer] at ($(#1.south)+(0,0.5\cardfh)$) {#2};}
 \newcommand{\cardpill}[2]{\node[pill] at ($(#1.south)+(0,\cardfh+0.34cm)$) {#2};}
 % \cardstage{P1}{P2}{label}: arrow across the gap, at the vertical middle of the body area
@@ -170,16 +209,68 @@
   \coordinate (cfb) at ($(#1.south)+(0,\cardfh)$);
   \coordinate (cfmid) at ($(cfa)!0.5!(cfb)$);
   \draw[stage] (#1.east |- cfmid) -- node[stagelab] {#3} (#2.west |- cfmid);}
-% Legend: one node centred under a card, items are inline pictures.
-%   \cardlegend{P2}{\legswatch{draw=kept, fill=keptfill} extracted \legsep \legline{pop} derived from \legsep {\color{kept}\faIcon{key}}\, key}
-% anchor=center: the swatch sits inside the legend node and would inherit its anchor (north), dropping it
-% half its height below the text
+% Legend helpers (card style + pipeline 3-role style)
 \newcommand{\legswatch}[1]{\tikz[baseline=-0.8ex]\node[swatch, anchor=center, #1]{};\,}
 \newcommand{\legline}[1]{\tikz[baseline=-0.8ex]\draw[#1] (0,0) -- (0.55cm,0);\,}
 \newcommand{\legsep}{\hspace{0.4cm}}          % \renewcommand{\legsep}{\hspace{0.3cm}} when the legend runs wide
 \newcommand{\cardlegend}[2]{\node[legtext, anchor=north, inner sep=0pt] at ($(#1.south)+(0,-0.3cm)$) {#2};}
-% \cardlegendspan{P1}{P2}{items}: centred between the left edge of P1 and the right edge of P2 (even card counts)
 \newcommand{\cardlegendspan}[3]{\node[legtext, anchor=north, inner sep=0pt] at ($(#1.south west)!0.5!(#2.south east)+(0,-0.3cm)$) {#3};}
+% Pipeline legend swatches & native vector twin 4-point AI sparkle badge
+\newcommand{\cfswatch}[1]{%
+  \tikz[baseline=-0.12ex]\draw[cfInk, line width=0.65pt, fill=#1, rounded corners=1.2pt] (0,0) rectangle (3.8mm,2.5mm);%
+}
+\newcommand{\cfpillswatch}[1]{%
+  \tikz[baseline=-0.12ex]\draw[cfInk, line width=0.65pt, fill=#1, rounded corners=3.2pt] (0,0) rectangle (4.0mm,2.5mm);%
+}
+\newcommand{\aisparkle}{%
+  \tikz[baseline=-0.42ex, scale=0.86]{%
+    \shade[top color=cfAiTop, bottom color=cfAiBot, shading angle=25]
+      (0, 1.80mm) .. controls (0, 0.44mm) and (0.44mm, 0) .. (1.80mm, 0)
+                  .. controls (0.44mm, 0) and (0, -0.44mm) .. (0, -1.80mm)
+                  .. controls (0, -0.44mm) and (-0.44mm, 0) .. (-1.80mm, 0)
+                  .. controls (-0.44mm, 0) and (0, 0.44mm) .. (0, 1.80mm) -- cycle;
+    \draw[cfInk, line width=0.46pt, line join=round]
+      (0, 1.80mm) .. controls (0, 0.44mm) and (0.44mm, 0) .. (1.80mm, 0)
+                  .. controls (0.44mm, 0) and (0, -0.44mm) .. (0, -1.80mm)
+                  .. controls (0, -0.44mm) and (-0.44mm, 0) .. (-1.80mm, 0)
+                  .. controls (-0.44mm, 0) and (0, 0.44mm) .. (0, 1.80mm) -- cycle;
+    \fill[cfAiMini]
+      (1.38mm, 1.92mm) .. controls (1.38mm, 1.42mm) and (1.53mm, 1.27mm) .. (2.03mm, 1.27mm)
+                       .. controls (1.53mm, 1.27mm) and (1.38mm, 1.12mm) .. (1.38mm, 0.62mm)
+                       .. controls (1.38mm, 1.12mm) and (1.23mm, 1.27mm) .. (0.73mm, 1.27mm)
+                       .. controls (1.23mm, 1.27mm) and (1.38mm, 1.42mm) .. (1.38mm, 1.92mm) -- cycle;
+    \draw[cfInk, line width=0.34pt, line join=round]
+      (1.38mm, 1.92mm) .. controls (1.38mm, 1.42mm) and (1.53mm, 1.27mm) .. (2.03mm, 1.27mm)
+                       .. controls (1.53mm, 1.27mm) and (1.38mm, 1.12mm) .. (1.38mm, 0.62mm)
+                       .. controls (1.38mm, 1.12mm) and (1.23mm, 1.27mm) .. (0.73mm, 1.27mm)
+                       .. controls (1.23mm, 1.27mm) and (1.38mm, 1.42mm) .. (1.38mm, 1.92mm) -- cycle;
+  }%
+}
+% Perched AI sparkle badge: place at ([xshift=-2.2mm, yshift=0.90mm]<node>.north east)
+\newcommand{\aisparklebadge}[1]{%
+  \begin{scope}[shift={#1}]
+    \shade[top color=cfAiTop, bottom color=cfAiBot, shading angle=25]
+      (0, 1.62mm) .. controls (0, 0.40mm) and (0.40mm, 0) .. (1.62mm, 0)
+                  .. controls (0.40mm, 0) and (0, -0.40mm) .. (0, -1.62mm)
+                  .. controls (0, -0.40mm) and (-0.40mm, 0) .. (-1.62mm, 0)
+                  .. controls (-0.40mm, 0) and (0, 0.40mm) .. (0, 1.62mm) -- cycle;
+    \draw[cfInk, line width=0.50pt, line join=round]
+      (0, 1.62mm) .. controls (0, 0.40mm) and (0.40mm, 0) .. (1.62mm, 0)
+                  .. controls (0.40mm, 0) and (0, -0.40mm) .. (0, -1.62mm)
+                  .. controls (0, -0.40mm) and (-0.40mm, 0) .. (-1.62mm, 0)
+                  .. controls (-0.40mm, 0) and (0, 0.40mm) .. (0, 1.62mm) -- cycle;
+    \fill[cfAiMini]
+      (1.30mm, 1.72mm) .. controls (1.30mm, 1.24mm) and (1.45mm, 1.09mm) .. (1.93mm, 1.09mm)
+                       .. controls (1.45mm, 1.09mm) and (1.30mm, 0.94mm) .. (1.30mm, 0.46mm)
+                       .. controls (1.30mm, 0.94mm) and (1.15mm, 1.09mm) .. (0.67mm, 1.09mm)
+                       .. controls (1.15mm, 1.09mm) and (1.30mm, 1.24mm) .. (1.30mm, 1.72mm) -- cycle;
+    \draw[cfInk, line width=0.38pt, line join=round]
+      (1.30mm, 1.72mm) .. controls (1.30mm, 1.24mm) and (1.45mm, 1.09mm) .. (1.93mm, 1.09mm)
+                       .. controls (1.45mm, 1.09mm) and (1.30mm, 0.94mm) .. (1.30mm, 0.46mm)
+                       .. controls (1.30mm, 0.94mm) and (1.15mm, 1.09mm) .. (0.67mm, 1.09mm)
+                       .. controls (1.15mm, 1.09mm) and (1.30mm, 1.24mm) .. (1.30mm, 1.72mm) -- cycle;
+  \end{scope}%
+}
 
 % ---------------------------------------------------------------------------
 % Ontology diagrams without cards: a TBox (classes, properties, datatypes) above an ABox (individuals,

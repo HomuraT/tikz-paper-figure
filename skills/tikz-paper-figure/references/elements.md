@@ -49,15 +49,31 @@ Contents: palette, geometry and budgets, cards, stage arrows and legend, tables,
 
 Beside a document page of text width 1.55cm in a 4.35cm card, about 1.5cm remain for chips; a table wider than that goes under the page instead of beside it. Long cell values (a city name, a file path) decide between a horizontal and a vertical card layout; check them first.
 
-## Cards, title bar, footer, pill
+## Cards, floating title pills, and stage-pipeline containers
+
+Never draw full-width dark gradient title bars or `blur shadow` on cards or stage frames. Both teaser cards (`\cardpanels`) and method/pipeline stage diagrams (`stage card` + `stage pill`) use the same crisp charcoal-outlined off-white container (`#F7F8FA`, `cfInk` `0.72pt`, hard-offset `cf shadow`) and compact floating dark charcoal title pill (`#262A30`) perched on the top border.
 
 ```latex
-\cardpanels{3}                       % P1 P2 P3, gradient title bars, footer bands, borders
-\cardheadn{P1}{1}{Issue}             % badge with the number of the point in the text + title
-\cardhead{P2}{Entities}              % title without badge (stages of a process)
-\cardicon{P1}{bug}                   % faint white icon, right end of the title bar
+% Fixed-size teaser / comparison cards:
+\cardpanels{3}                       % P1 P2 P3: crisp charcoal outline, off-white surface, hard shadow
+\cardheadn{P1}{1}{Issue}             % floating dark pill on P1.north west with numbered badge
+\cardhead{P2}{Output}                % floating dark pill without badge
+\cardicon{P1}{bug}                   % subtle muted icon at top-right inside corner
 \cardfoot{P1}{earlier work: the file to edit is given}
-\cardpill{P1}{the issue names no file}   % orange, at \cardfh+0.34cm above the bottom in every card
+\cardpill{P1}{the issue names no file}
+
+% Method / pipeline stage containers with 3-role semantic nodes (see template-pipeline.tex):
+\node[cf pill, cf data] (in) {Input Data};             % Data / System (mint rounded pill)
+\node[cf box, cf rule]  (op) {Rule-Based Step};        % Rule-based operation (cool-blue box)
+\node[cf box, cf llm]   (lm) {LLM-Guided Step};        % LLM-guided operation (warm-peach box)
+\begin{scope}[on background layer]
+  \node[stage card, inner xsep=2.2mm, inner ysep=1.5mm, fit=(op) (lm)] (c2) {};
+\end{scope}
+\node[stage pill, anchor=west] at ([xshift=2.2mm]c2.north west) {Core Processing};
+\draw[cf arrow] (in.east) -- (op.west);
+\draw[cf aux arrow] (op.south) |- node[pos=0.75, above, cf verb] {bypass} (out.west);
+\aisparklebadge{([xshift=-2.2mm, yshift=0.90mm]lm.north east)}
+% Legend: \cfpillswatch{cfDataFill}~Data / System  \cfswatch{cfRuleFill}~Rule-based  \cfswatch{cfLlmFill}\,\aisparkle~LLM-guided
 ```
 
 Why a footer band: the card body shows the situation of this paper, the footer names the baseline it differs from, so the contrast is inside the card and needs no arrow. Why a pill instead of a loose orange sentence: three loose sentences land at three heights; pills with a fixed offset line up without thought.

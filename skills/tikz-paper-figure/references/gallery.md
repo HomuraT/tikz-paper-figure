@@ -15,27 +15,23 @@ distributions, composition, matrices · [Composite figures](#composite-figures) 
 [Classic style](#classic-style-classicfigsty) (19): lines and points, distributions, categories and fields,
 composite figures · [Ontology and RDF diagrams](#ontology-and-rdf-diagrams) (9).
 
-## Card figures (cardfig.sty)
+## Card and stage-pipeline figures (cardfig.sty)
 
-Schematics: cards with dark title bars, blurred shadows, one running example, orange for the one hard thing.
-Building blocks and sizes in `references/elements.md`; workflow in `SKILL.md`, sections 1 to 6.
+Schematics and method/workflow diagrams: crisp charcoal-outlined off-white cards (`#F7F8FA`, `0.72pt` border), subtle hard-offset shadows (never blurred shadows or full-width dark gradient header bars), and compact floating dark charcoal title pills (`#262A30`) perched on the top border. Building blocks and sizes in `references/elements.md`; workflow in `SKILL.md`, sections 1 to 5.
 
 ### teaser-points: three parallel points
 
 ![teaser-points](../assets/examples/teaser-points.png)
 
-Figure 1 of a paper whose text enumerates two to four difficulties or contributions. One card per point,
-numbered badges matching the enumeration, a document page with highlighted phrases, chips, a table with one
-highlighted cell, an orange pill stating the open decision, a footer band with the baseline assumption.
+Figure 1 of a paper whose text enumerates two to four difficulties or contributions. One crisp charcoal-outlined card per point, floating dark title pill with numbered badge matching the enumeration, a document page with highlighted phrases, chips, a table with one highlighted cell, an orange pill stating the open decision, and a subtle footer band with the baseline assumption.
 Source `assets/examples/teaser-points.tex`; skeleton `assets/template.tex`.
 
-### pipeline-stages: stages of a procedure
+### pipeline-stages: method and workflow stages
 
 ![pipeline-stages](../assets/examples/pipeline-stages.png)
 
-A method or construction overview read left to right through labelled stage arrows. Source tables with a
-foreign key and one greyed table, extracted class boxes with key icons and dotted derivation arrows, an added
-element in orange and dashed, a legend under the row. Source `assets/examples/pipeline-stages.tex`.
+A method or framework overview built from crisp `stage card` containers with floating `stage pill` titles and strict 3-role semantic encoding: rounded mint pills (`cf pill, cf data`) for Data / System artifacts, rectangular cool-blue boxes (`cf box, cf rule`) for Rule-based operations, and rectangular warm-peach boxes (`cf box, cf llm`) with a perched sky-to-cobalt twin AI sparkle badge (`\aisparklebadge`) for LLM-guided operations. Clean `cf arrow` / dashed `cf aux arrow` routing and a compact 3-role bottom legend.
+Source `assets/examples/pipeline-stages.tex`; skeleton `assets/template-pipeline.tex`.
 
 ### io-two-cards: input and output of one step
 
