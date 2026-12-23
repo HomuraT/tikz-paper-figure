@@ -254,3 +254,42 @@ Stage boxes use `\nodeicon{colour}{name}`, chips and group labels `\smallicon{co
 - Colours: `barblue` (007DFF) for ours, `bargrey` (E7E7E7) for the rest, black text. These were sampled from the release charts the template imitates and are deliberately not the card palette; the card blue looks muddy next to a grey bar. `ours2` keeps the orange `addc`.
 - Icons: `\iconletter[colour]{K}` is a rounded filled square with one white letter, the stand-in for a logo; `\iconfa[colour]{name}` a fontawesome5 glyph; `\iconimg{file}` a real logo at 0.24cm height (a PDF or PNG next to the figure source). Colours that sit well with the bars: `black`, `barblue`, `addc`, `dbA`, `dbB`, `black!60`.
 - `scripts/bars_from_csv.py` writes a complete figure file from a wide CSV (`system,icon,Bench A,Bench B,...`), sorted per panel, with the lengths above computed from the data; `--body-only` gives just the `barpanel` blocks for pasting into an existing file.
+
+## Editorial multi-panel layout (borderless backdrops + black card borders + two-tier arrows)
+
+For multi-section overview or benchmark figures (2×2 or multi-column grids) that combine TikZ layout with flat-line transparent icons (e.g. generated via Codex/image models), avoid stacking solid borders on every nesting level and **never use coloured borders**:
+
+- **Border hierarchy**: wrap the whole canvas in at most one subtle dark-ink (`#141E33`) dashed outer frame (`0.75pt`). Keep major section panels (`A`, `B`, `C`, `D`) and sub-stage bands as **borderless** ultra-soft pastel rounded rectangles (`#EEF4FC`, `#F4F6FA`, `#FDF5E6`, `#EBF9F2`; `#E3F5ED`, `#EFE9FD`, `#FDECE8`). Apply crisp solid dark-ink/black outlines **only to real entity cards (`0.95–1.05pt`) and crisp stat/metric pills (`0.7pt`)**.
+- **Section letter badges**: place a `4.6mm` filled `#141E33` circle (`A`, `B`, `C`, `D`, bold white `8pt`) left of each section's bold title (`9.7pt`) to make reading order (`A ➡ B`, `C ➡ D`) unmistakable.
+- **Two-tier dark-ink arrow system**: use sculpted chunky solid **block arrows** (`pics/blockArr`, drawn as a polygon rather than `single arrow` so shaft weight stays crisp and full) between major sections, and confident `1.15pt` solid-`Triangle` arrows (`arrIn`) inside sections (with `0.85pt` `arrTiny` between chained metric pills such as `Valid → Query F1 → Solved`).
+- **No small grey subtitles**: keep card titles bold and single-role (`>= 7.6–8.4pt`); put essential counts or contrasts into matching white dark-ink-bordered bold pills (`7.4pt`, right-aligned to a shared vertical axis) rather than thin grey fine print below titles or floating in corners.
+
+```latex
+\definecolor{ink}{HTML}{141E33}
+\tikzset{
+  secBadge/.style={circle, fill=ink, text=white,
+                   font=\bfseries\fontsize{8.0}{8.4}\selectfont,
+                   inner sep=0pt, minimum size=4.6mm, anchor=west},
+  secTitle/.style={font=\bfseries\fontsize{9.7}{10.6}\selectfont, text=ink, anchor=west, inner sep=0pt},
+  stepCard/.style={draw=ink, line width=1.05pt, rounded corners=2.0mm, inner sep=0pt},
+  vCard/.style={fill=white, draw=ink, line width=0.95pt, rounded corners=1.6mm, inner sep=0pt},
+  statBadge/.style={fill=white, draw=ink, rounded corners=1.2mm, line width=0.7pt,
+                    font=\bfseries\fontsize{7.4}{8.0}\selectfont, text=ink,
+                    inner xsep=1.7mm, inner ysep=0.65mm},
+  % Inter-section sculpted solid block arrow (avoids thin single-arrow stems)
+  pics/blockArr/.style={code={
+    \fill[ink, rounded corners=0.2pt]
+      (-2.1, -0.78) -- (0.35, -0.78) -- (0.35, -1.75) --
+      (2.15, 0) --
+      (0.35, 1.75) -- (0.35, 0.78) -- (-2.1, 0.78) -- cycle;
+  }},
+  % Intra-section solid-triangle arrows
+  arrIn/.style={-{Triangle[length=1.9mm,width=1.65mm]}, line width=1.15pt, draw=ink, line cap=round},
+  arrTiny/.style={-{Triangle[length=1.25mm,width=1.15mm]}, line width=0.85pt, draw=ink, line cap=round},
+}
+% Usage:
+% \draw[draw=ink, line width=0.75pt, dash pattern=on 2.6pt off 1.8pt, rounded corners=3.0mm] (0,0) rectangle (157.6,-93.4);
+% \fill[secA, rounded corners=2.2mm] (2.0,-1.8) rectangle (69.2,-69.2);
+% \node[secBadge] (bA) at (4.0,-5.1) {A};
+% \pic at (72.0,-35.1) {blockArr};
+```
